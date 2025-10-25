@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.common.persistence.mapper.SlowSqlLogMapper">
+
+    <resultMap id="BaseResultMap" type="com.smartcampus.common.model.entity.monitor.SlowSqlLog">
+        <id property="id" column="id"/>
+        <result property="traceId" column="trace_id"/>
+        <result property="sqlText" column="sql_text"/>
+        <result property="executionTime" column="execution_time"/>
+        <result property="threshold" column="threshold"/>
+        <result property="mapperMethod" column="mapper_method"/>
+        <result property="params" column="params"/>
+        <result property="affectedRows" column="affected_rows"/>
+        <result property="ipAddress" column="ip_address"/>
+        <result property="userId" column="user_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findByTraceId" resultMap="BaseResultMap">
+        SELECT * FROM sys_slow_sql_log
+        WHERE trace_id = #{traceId}
+        ORDER BY create_time ASC
+    </select>
+
+    <select id="findByMapperMethod" resultMap="BaseResultMap">
+        SELECT * FROM sys_slow_sql_log
+        WHERE mapper_method = #{mapperMethod}
+        ORDER BY execution_time DESC
+        LIMIT 100
+    </select>
+
+    <select id="findRecent" resultMap="BaseResultMap">
+        SELECT * FROM sys_slow_sql_log
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countByThreshold" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM sys_slow_sql_log
+        WHERE execution_time > #{threshold}
+    </select>
+
+    <select id="getAverageExecutionTime" resultType="java.lang.Integer">
+        SELECT AVG(execution_time) FROM sys_slow_sql_log
+    </select>
+
+    <select id="getMaxExecutionTime" resultType="java.lang.Integer">
+        SELECT MAX(execution_time) FROM sys_slow_sql_log
+    </select>
+
+</mapper>

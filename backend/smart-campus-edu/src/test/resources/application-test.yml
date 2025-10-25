@@ -1,0 +1,36 @@
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:test_edu;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;INIT=RUNSCRIPT FROM 'classpath:schema-h2.sql'
+    username: sa
+    password:
+  
+  # Spring Boot 3.x SQL 初始化配置
+  sql:
+    init:
+      mode: always
+      platform: h2
+      schema-locations: classpath:schema-h2.sql
+      continue-on-error: false
+      encoding: UTF-8
+  
+  # JPA 配置（如果启用）
+  jpa:
+    defer-datasource-initialization: true
+    hibernate:
+      ddl-auto: none
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+logging:
+  level:
+    com.smartcampus: DEBUG
+    org.springframework.jdbc: DEBUG
+    org.springframework.boot.autoconfigure: DEBUG

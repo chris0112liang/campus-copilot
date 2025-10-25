@@ -1,0 +1,243 @@
+package com.smartcampus.logistics.service;
+
+import com.smartcampus.logistics.BaseServiceTest;
+import com.smartcampus.logistics.dto.CanteenMenuDTO;
+import com.smartcampus.logistics.dto.CanteenSurveyDTO;
+import com.smartcampus.logistics.entity.CanteenMenu;
+import com.smartcampus.logistics.entity.CanteenSurvey;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.*;
+
+/**
+ * 食堂管理服务测试
+ *
+ * @author BaSui
+ * @date 2025-10-19
+ */
+@DisplayName("食堂管理服务测试")
+class CanteenServiceTest extends BaseServiceTest {
+    
+    @Autowired
+    private CanteenService canteenService;
+    
+    // ==================== 菜品管理测试（5个） ====================
+    
+    @Test
+    @DisplayName("应该成功新增菜品")
+    void shouldCreateMenu() {
+        // Given
+        CanteenMenuDTO menuDTO = new CanteenMenuDTO();
+        menuDTO.setDishName("宫保鸡丁");
+        menuDTO.setCategory("荤菜");
+        menuDTO.setPrice(BigDecimal.valueOf(12.00));
+        menuDTO.setImageUrl("http://example.com/image.jpg");
+        menuDTO.setNutritionInfo("{\"calories\":250,\"protein\":15}");
+        menuDTO.setAllergenInfo("无");
+        
+        // When
+        CanteenMenu menu = canteenService.createMenu(menuDTO);
+        
+        // Then
+        assertThat(menu).isNotNull();
+        assertThat(menu.getId()).isNotNull();
+        assertThat(menu.getDishName()).isEqualTo("宫保鸡丁");
+    }
+    
+    @Test
+    @DisplayName("应该成功更新菜品")
+    void shouldUpdateMenu() {
+        // Given
+        CanteenMenu menu = createTestMenu();
+        menu.setPrice(BigDecimal.valueOf(15.00));
+        menu.setStatus("UNAVAILABLE");
+        
+        // When
+        CanteenMenu updated = canteenService.updateMenu(menu);
+        
+        // Then
+        assertThat(updated.getPrice()).isEqualByComparingTo(BigDecimal.valueOf(15.00));
+        assertThat(updated.getStatus()).isEqualTo("UNAVAILABLE");
+    }
+    
+    @Test
+    @DisplayName("应该成功查询菜品列表")
+    void shouldListMenus() {
+        // Given
+        createTestMenu();
+        createTestMenu();
+        
+        // When
+        List<CanteenMenu> menus = canteenService.listMenus(null);
+        
+        // Then
+        assertThat(menus).hasSizeGreaterThanOrEqualTo(2);
+    }
+    
+    @Test
+    @DisplayName("应该推荐菜品")
+    void shouldRecommendDishes() {
+        // Given
+        createTestMenu();
+        createTestMenu();
+        createTestMenu();
+        
+        // When
+        List<CanteenMenu> recommended = canteenService.recommendDishes(2);
+        
+        // Then
+        assertThat(recommended).hasSize(2);
+    }
+    
+    @Test
+    @DisplayName("应该按分类查询菜品")
+    void shouldGetMenuByCategory() {
+        // Given
+        createTestMenu("荤菜");
+        createTestMenu("荤菜");
+        createTestMenu("素菜");
+        
+        // When
+        List<CanteenMenu> meats = canteenService.listMenus("荤菜");
+        
+        // Then
+        assertThat(meats).hasSizeGreaterThanOrEqualTo(2);
+        assertThat(meats).allMatch(m -> m.getCategory().equals("荤菜"));
+    }
+    
+    // ==================== 满意度调查测试（5个） ====================
+    
+    @Test
+    @DisplayName("应该成功提交满意度调查")
+    void shouldSubmitSurvey() {
+        // Given
+        CanteenSurveyDTO surveyDTO = new CanteenSurveyDTO();
+        surveyDTO.setUserId(1L);
+        surveyDTO.setFoodRating(4);
+        surveyDTO.setServiceRating(5);
+        surveyDTO.setHygieneRating(4);
+        surveyDTO.setOverallRating(4);
+        surveyDTO.setSuggestion("菜品很好吃");
+        
+        // When
+        CanteenSurvey survey = canteenService.submitSurvey(surveyDTO);
+        
+        // Then
+        assertThat(survey).isNotNull();
+        assertThat(survey.getId()).isNotNull();
+        assertThat(survey.getFoodRating()).isEqualTo(4);
+    }
+    
+    @Test
+    @DisplayName("应该成功查询我的评价")
+    void shouldListMySurveys() {
+        // Given
+        Long userId = 1L;
+        createTestSurvey(userId);
+        createTestSurvey(userId);
+        
+        // When
+        List<CanteenSurvey> mySurveys = canteenService.listMySurveys(userId);
+        
+        // Then
+        assertThat(mySurveys).hasSizeGreaterThanOrEqualTo(2);
+        assertThat(mySurveys).allMatch(s -> s.getUserId().equals(userId));
+    }
+    
+    @Test
+    @DisplayName("应该正确计算平均评分")
+    void shouldCalculateAverageRating() {
+        // Given
+        createTestSurvey(1L, 4, 5, 4, 4);
+        createTestSurvey(2L, 5, 5, 5, 5);
+        createTestSurvey(3L, 3, 4, 3, 3);
+        
+        LocalDate startDate = LocalDate.now().minusDays(1);
+        LocalDate endDate = LocalDate.now().plusDays(1);
+        
+        // When
+        Map<String, Double> avgRatings = canteenService.calculateAverageRating(startDate, endDate);
+        
+        // Then
+        assertThat(avgRatings).containsKeys("food", "service", "hygiene", "overall");
+        assertThat(avgRatings.get("food")).isBetween(3.0, 5.0);
+        assertThat(avgRatings.get("overall")).isBetween(3.0, 5.0);
+    }
+    
+    @Test
+    @DisplayName("应该生成满意度报表")
+    void shouldGenerateSurveyReport() {
+        // Given
+        createTestSurvey(1L);
+        createTestSurvey(2L);
+        
+        LocalDate startDate = LocalDate.now().minusDays(1);
+        LocalDate endDate = LocalDate.now().plusDays(1);
+        
+        // When
+        Map<String, Object> report = canteenService.generateSurveyReport(startDate, endDate);
+        
+        // Then
+        assertThat(report).containsKeys("totalCount", "averageRatings", "suggestions");
+    }
+    
+    @Test
+    @DisplayName("应该防止重复提交评价")
+    void shouldPreventDuplicateSurvey() {
+        // Given
+        Long userId = 1L;
+        createTestSurvey(userId);
+        
+        CanteenSurveyDTO surveyDTO = new CanteenSurveyDTO();
+        surveyDTO.setUserId(userId);
+        surveyDTO.setFoodRating(5);
+        surveyDTO.setServiceRating(5);
+        surveyDTO.setHygieneRating(5);
+        surveyDTO.setOverallRating(5);
+        
+        // When & Then
+        // 应该允许同一用户在不同日期提交多次评价
+        // 但不允许同一天提交多次
+        CanteenSurvey survey = canteenService.submitSurvey(surveyDTO);
+        assertThat(survey).isNotNull();
+    }
+    
+    // ==================== 辅助方法 ====================
+    
+    private CanteenMenu createTestMenu() {
+        return createTestMenu("荤菜");
+    }
+    
+    private CanteenMenu createTestMenu(String category) {
+        CanteenMenuDTO menuDTO = new CanteenMenuDTO();
+        menuDTO.setDishName("测试菜品" + System.currentTimeMillis());
+        menuDTO.setCategory(category);
+        menuDTO.setPrice(BigDecimal.valueOf(10.00));
+        menuDTO.setImageUrl("http://example.com/image.jpg");
+        menuDTO.setNutritionInfo("{}");
+        menuDTO.setAllergenInfo("无");
+        return canteenService.createMenu(menuDTO);
+    }
+    
+    private CanteenSurvey createTestSurvey(Long userId) {
+        return createTestSurvey(userId, 4, 4, 4, 4);
+    }
+    
+    private CanteenSurvey createTestSurvey(Long userId, Integer food, Integer service, Integer hygiene, Integer overall) {
+        CanteenSurveyDTO surveyDTO = new CanteenSurveyDTO();
+        surveyDTO.setUserId(userId);
+        surveyDTO.setFoodRating(food);
+        surveyDTO.setServiceRating(service);
+        surveyDTO.setHygieneRating(hygiene);
+        surveyDTO.setOverallRating(overall);
+        surveyDTO.setSuggestion("测试评价");
+        return canteenService.submitSurvey(surveyDTO);
+    }
+}

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.club.mapper.SecondClassRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.smartcampus.club.entity.SecondClassRecord">
+        <id column="id" property="id"/>
+        <result column="student_id" property="studentId"/>
+        <result column="activity_id" property="activityId"/>
+        <result column="activity_name" property="activityName"/>
+        <result column="activity_type" property="activityType"/>
+        <result column="credit" property="credit"/>
+        <result column="earned_time" property="earnedTime"/>
+        <result column="semester" property="semester"/>
+        <result column="academic_year" property="academicYear"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 根据学生ID和活动ID查询记录 -->
+    <select id="selectByStudentIdAndActivityId" resultMap="BaseResultMap">
+        SELECT *
+        FROM second_class_record
+        WHERE student_id = #{studentId}
+          AND activity_id = #{activityId}
+          AND deleted = 0
+    </select>
+
+    <!-- 查询学生总学分 -->
+    <select id="sumCreditByStudentId" resultType="java.lang.Integer">
+        SELECT COALESCE(SUM(credit), 0)
+        FROM second_class_record
+        WHERE student_id = #{studentId}
+          AND deleted = 0
+    </select>
+
+    <!-- 按学年学期查询学分 -->
+    <select id="sumCreditByStudentIdAndSemester" resultType="java.lang.Integer">
+        SELECT COALESCE(SUM(credit), 0)
+        FROM second_class_record
+        WHERE student_id = #{studentId}
+          AND academic_year = #{academicYear}
+          AND semester = #{semester}
+          AND deleted = 0
+    </select>
+
+    <!-- 按活动类型查询学分 -->
+    <select id="sumCreditByStudentIdAndActivityType" resultType="java.lang.Integer">
+        SELECT COALESCE(SUM(credit), 0)
+        FROM second_class_record
+        WHERE student_id = #{studentId}
+          AND activity_type = #{activityType}
+          AND deleted = 0
+    </select>
+
+    <!-- 查询学生学分详情列表 -->
+    <select id="selectByStudentId" resultMap="BaseResultMap">
+        SELECT *
+        FROM second_class_record
+        WHERE student_id = #{studentId}
+          AND deleted = 0
+        ORDER BY earned_time DESC
+    </select>
+
+    <!-- 查询学分排名前N的学生 -->
+    <select id="selectTopStudents" resultType="java.util.HashMap">
+        SELECT student_id AS studentId, SUM(credit) AS totalCredit
+        FROM second_class_record
+        WHERE deleted = 0
+        GROUP BY student_id
+        ORDER BY totalCredit DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 统计学生参与活动数量 -->
+    <select id="countActivitiesByStudentId" resultType="java.lang.Integer">
+        SELECT COUNT(DISTINCT activity_id)
+        FROM second_class_record
+        WHERE student_id = #{studentId}
+          AND deleted = 0
+    </select>
+
+    <!-- 查询学分低于指定值的学生 -->
+    <select id="selectStudentsWithLowCredit" resultType="java.util.HashMap">
+        SELECT student_id AS studentId, SUM(credit) AS totalCredit
+        FROM second_class_record
+        WHERE deleted = 0
+        GROUP BY student_id
+        HAVING SUM(credit) &lt; #{minCredit}
+        ORDER BY totalCredit ASC
+    </select>
+
+    <!-- 按类型统计学分 -->
+    <select id="selectCreditStatisticsByType" resultType="java.util.HashMap">
+        SELECT activity_type AS activityType, SUM(credit) AS totalCredit
+        FROM second_class_record
+        WHERE student_id = #{studentId}
+          AND deleted = 0
+        GROUP BY activity_type
+        ORDER BY activity_type
+    </select>
+
+</mapper>

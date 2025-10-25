@@ -1,0 +1,37 @@
+{
+  "name": "smart-campus-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "智慧校园管理系统前端Monorepo",
+  "author": "BaSui",
+  "scripts": {
+    "dev:admin": "pnpm --filter @smart-campus/admin dev",
+    "dev:teacher": "pnpm --filter @smart-campus/teacher dev",
+    "dev:student": "pnpm --filter @smart-campus/student dev",
+    "dev:mobile": "pnpm --filter @smart-campus/mobile dev",
+    "build:admin": "pnpm --filter @smart-campus/admin build",
+    "build:teacher": "pnpm --filter @smart-campus/teacher build",
+    "build:student": "pnpm --filter @smart-campus/student build",
+    "build:mobile": "pnpm --filter @smart-campus/mobile build",
+    "build:all": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "type-check": "pnpm -r type-check",
+    "clean": "pnpm -r clean && rm -rf node_modules"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "dependencies": {
+    "echarts": "^6.0.0",
+    "file-saver": "^2.0.5",
+    "html2canvas": "^1.4.1",
+    "jspdf": "^3.0.3",
+    "vue-i18n": "^9.14.5",
+    "vue-virtual-scroller": "^1.1.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@types/file-saver": "^2.0.7"
+  }
+}

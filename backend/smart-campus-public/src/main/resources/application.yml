@@ -1,0 +1,50 @@
+# smart-campus-public 模块配置
+# 本模块提供官网公开信息接口（无需登录）
+
+spring:
+  application:
+    name: smart-campus-public
+  
+  # 缓存配置
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=1000,expireAfterWrite=30m
+    cache-names:
+      - public:document
+      - public:document:latest
+      - public:document:top
+      - public:document:category
+      - public:recruitment
+      - public:recruitment:latest
+      - public:recruitment:top
+      - public:finance
+      - public:finance:latest
+      - public:finance:top
+      - public:faq
+      - public:faq:hot
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# Swagger/Knife4j配置
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+  group-configs:
+    - group: '公开信息接口'
+      paths-to-match: '/api/public/**'
+      packages-to-scan: com.smartcampus.publicinfo.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn

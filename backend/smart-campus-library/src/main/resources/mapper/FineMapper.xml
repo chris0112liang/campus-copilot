@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.library.mapper.FineMapper">
+
+    <!-- 统计罚款数据 -->
+    <select id="selectStatistics" resultType="com.smartcampus.library.vo.FineStatisticsVO">
+        SELECT
+            COUNT(*) as totalCount,
+            COUNT(*) as totalFineCount,
+            COALESCE(SUM(amount), 0) as totalAmount,
+            COALESCE(SUM(CASE WHEN status = 1 THEN amount ELSE 0 END), 0) as paidAmount,
+            COALESCE(SUM(CASE WHEN status = 0 THEN amount ELSE 0 END), 0) as unpaidAmount,
+            COALESCE(SUM(CASE WHEN status = 2 THEN reduction_amount ELSE 0 END), 0) as reducedAmount,
+            COUNT(CASE WHEN DATE(create_time) = CURRENT_DATE THEN 1 END) as todayFineCount,
+            COUNT(CASE WHEN DATE_FORMAT(create_time, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m') THEN 1 END) as monthlyFineCount
+        FROM lib_fine
+        WHERE deleted = 0
+        <if test="startDate != null and startDate != ''">
+            AND DATE(create_time) >= #{startDate}
+        </if>
+        <if test="endDate != null and endDate != ''">
+            AND DATE(create_time) &lt;= #{endDate}
+        </if>
+        <if test="userId != null">
+            AND user_id = #{userId}
+        </if>
+    </select>
+    
+</mapper>

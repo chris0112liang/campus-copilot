@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.smartcampus.com/workflow">
+
+  <process id="courseSelectionProcess" name="选课申请流程" isExecutable="true">
+    
+    <documentation>选课申请审批流程：学生提交选课申请 -> 任课教师审批 -> 教务处审核 -> 结束</documentation>
+
+    <!-- 开始事件 -->
+    <startEvent id="startEvent" name="开始"/>
+
+    <!-- 任课教师审批 -->
+    <userTask id="teacherApproval" name="任课教师审批" flowable:assignee="${teacherId}">
+      <documentation>任课教师审批学生选课申请（检查前置课程、学分要求等）</documentation>
+    </userTask>
+
+    <!-- 判断教师审批结果 -->
+    <exclusiveGateway id="checkTeacherGateway" name="判断教师审批"/>
+
+    <!-- 教务处审核 -->
+    <userTask id="academicAffairsReview" name="教务处审核" flowable:candidateGroups="academic_affairs">
+      <documentation>教务处审核选课申请（检查课程容量、时间冲突等）</documentation>
+    </userTask>
+
+    <!-- 判断教务处审核结果 -->
+    <exclusiveGateway id="checkAcademicGateway" name="判断教务处审核"/>
+
+    <!-- 选课成功 -->
+    <serviceTask id="successTask" name="选课成功" flowable:class="com.smartcampus.workflow.delegate.CourseSelectionSuccessDelegate"/>
+
+    <!-- 选课失败 -->
+    <serviceTask id="failedTask" name="选课失败" flowable:class="com.smartcampus.workflow.delegate.CourseSelectionFailedDelegate"/>
+
+    <!-- 结束事件 -->
+    <endEvent id="endEvent" name="结束"/>
+
+    <!-- 流程线 -->
+    <sequenceFlow sourceRef="startEvent" targetRef="teacherApproval"/>
+    
+    <sequenceFlow sourceRef="teacherApproval" targetRef="checkTeacherGateway"/>
+    
+    <!-- 教师同意 -->
+    <sequenceFlow sourceRef="checkTeacherGateway" targetRef="academicAffairsReview">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 教师拒绝 -->
+    <sequenceFlow sourceRef="checkTeacherGateway" targetRef="failedTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${!approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <sequenceFlow sourceRef="academicAffairsReview" targetRef="checkAcademicGateway"/>
+    
+    <!-- 教务处通过 -->
+    <sequenceFlow sourceRef="checkAcademicGateway" targetRef="successTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 教务处拒绝 -->
+    <sequenceFlow sourceRef="checkAcademicGateway" targetRef="failedTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${!approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <sequenceFlow sourceRef="successTask" targetRef="endEvent"/>
+    <sequenceFlow sourceRef="failedTask" targetRef="endEvent"/>
+
+  </process>
+
+</definitions>

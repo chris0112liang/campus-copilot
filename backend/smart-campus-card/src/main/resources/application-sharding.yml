@@ -1,0 +1,39 @@
+# ShardingSphere分表配置 - C1任务
+# 说明：启用此配置需要设置 spring.profiles.active=sharding 或在主配置中设置 sharding.enabled=true
+
+# 启用分表功能
+sharding:
+  enabled: true
+
+spring:
+  datasource:
+    # 数据源配置（会被ShardingSphere包装）
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/smart_campus
+    username: postgres
+    password: postgres
+    
+    # 连接池配置
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+# MyBatis Plus配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 打印SQL
+  global-config:
+    db-config:
+      logic-delete-field: deleted  # 逻辑删除字段
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ShardingSphere日志配置
+logging:
+  level:
+    org.apache.shardingsphere: INFO
+    org.apache.shardingsphere.sql: DEBUG  # 打印分表路由日志
+    com.smartcampus.card.mapper: DEBUG

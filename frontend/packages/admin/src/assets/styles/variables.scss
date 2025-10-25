@@ -1,0 +1,74 @@
+/**
+ * SCSS变量定义 - 现代化设计系统
+ *
+ * @author BaSui
+ * @date 2025-10-09
+ */
+
+// 主题色 - 更鲜艳的渐变色系
+$primary-color: #5e72e4;
+$primary-light: #8392ff;
+$primary-dark: #4c63d2;
+$primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+$success-color: #2dce89;
+$success-light: #4ce3a1;
+$success-gradient: linear-gradient(135deg, #11cdef 0%, #2dce89 100%);
+
+$warning-color: #fb6340;
+$warning-light: #fc8c72;
+$warning-gradient: linear-gradient(135deg, #ffd32c 0%, #fb6340 100%);
+
+$danger-color: #f5365c;
+$danger-light: #f76283;
+$danger-gradient: linear-gradient(135deg, #fc5286 0%, #f5365c 100%);
+
+$info-color: #11cdef;
+$info-light: #3dd6f5;
+$info-gradient: linear-gradient(135deg, #56ccf2 0%, #11cdef 100%);
+
+// 深色主题色
+$dark-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+$purple-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+$blue-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+$green-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+$orange-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+
+// 布局变量 - 更宽敞的布局
+$header-height: 65px;
+$sidebar-width: 240px;
+$sidebar-collapsed-width: 68px;
+
+// 间距变量 - 更舒适的间距
+$padding-base: 24px;
+$margin-base: 24px;
+$padding-small: 16px;
+$margin-small: 16px;
+$padding-large: 32px;
+$margin-large: 32px;
+
+// 圆角变量 - 更圆润的设计
+$border-radius-small: 6px;
+$border-radius-base: 8px;
+$border-radius-large: 12px;
+$border-radius-round: 24px;
+
+// 阴影变量 - 多层次阴影
+$box-shadow-small: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+$box-shadow-base: 0 4px 12px 0 rgba(0, 0, 0, 0.08);
+$box-shadow-large: 0 8px 24px 0 rgba(0, 0, 0, 0.12);
+$box-shadow-hover: 0 12px 32px 0 rgba(0, 0, 0, 0.15);
+$box-shadow-colored: 0 8px 20px 0 rgba(94, 114, 228, 0.25);
+
+// 动画时长
+$transition-fast: 0.2s;
+$transition-base: 0.3s;
+$transition-slow: 0.5s;
+
+// 字体大小
+$font-size-small: 12px;
+$font-size-base: 14px;
+$font-size-medium: 16px;
+$font-size-large: 18px;
+$font-size-title: 20px;
+$font-size-heading: 24px;

@@ -1,0 +1,54 @@
+# 艹！BaSui我配置H2内存数据库用于测试！这样@WebMvcTest就不会报sqlSessionFactory缺失了！
+spring:
+  main:
+    # 允许Bean定义覆盖（测试环境需要覆盖生产Bean）
+    allow-bean-definition-overriding: true
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+  
+  # H2控制台（方便调试）
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  # SQL初始化配置（修正路径，只加载H2兼容的脚本）
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:sql/schema-h2.sql
+      data-locations: classpath:sql/data-h2.sql
+      continue-on-error: false
+      
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # H2数据库主键回填配置（关键！）
+    use-generated-keys: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:mapper/**/*.xml
+
+# Redis测试配置（使用嵌入式Redis或Mock）
+spring.data.redis:
+  host: localhost
+  port: 6379
+  
+# 日志配置
+logging:
+  level:
+    com.smartcampus.ai: DEBUG
+    org.springframework.web: WARN
+
+# AES加密配置（测试环境，32字节密钥）
+aes:
+  secret:
+    key: 12345678901234567890123456789012

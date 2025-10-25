@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.edu.mapper.ScoreMapper">
+
+    <!-- 根据学生ID和考试ID查询成绩 -->
+    <select id="findByStudentAndExam" resultType="com.smartcampus.edu.entity.Score">
+        SELECT *
+        FROM edu_score
+        WHERE student_id = #{studentId}
+          AND exam_id = #{examId}
+        LIMIT 1
+    </select>
+
+    <!-- 根据考试ID查询所有成绩 -->
+    <select id="findByExamId" resultType="com.smartcampus.edu.entity.Score">
+        SELECT *
+        FROM edu_score
+        WHERE exam_id = #{examId}
+        ORDER BY student_id
+    </select>
+
+</mapper>

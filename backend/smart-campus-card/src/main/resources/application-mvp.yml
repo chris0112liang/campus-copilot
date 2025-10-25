@@ -1,0 +1,91 @@
+# MVP版本配置 - 最小化部署
+# 说明：禁用高级功能，只保留核心业务能力
+
+spring:
+  application:
+    name: smart-campus-card-mvp
+    
+  # 数据源配置（简化）
+  datasource:
+    url: jdbc:postgresql://localhost:5432/smart_campus
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+      
+  # Redis配置（可选）
+  redis:
+    host: localhost
+    port: 6379
+    timeout: 3000
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 4
+        min-idle: 2
+        
+  # JPA配置（禁用）
+  jpa:
+    hibernate:
+      ddl-auto: none
+
+# MyBatis Plus配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 禁用高级功能（MVP简化）
+sharding:
+  enabled: false  # 不启用分表
+
+# 异步线程池（降低配置）
+async:
+  anomaly-detection:
+    core-pool-size: 2
+    max-pool-size: 4
+    queue-capacity: 50
+  task-executor:
+    core-pool-size: 2
+    max-pool-size: 4
+    queue-capacity: 50
+
+# 监控配置（最小化）
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+      base-path: /actuator
+  health:
+    defaults:
+      enabled: true
+    db:
+      enabled: true
+    redis:
+      enabled: true
+
+# 日志配置（简化）
+logging:
+  level:
+    root: INFO
+    com.smartcampus: INFO
+    org.springframework: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# 服务器配置
+server:
+  port: 8100
+  tomcat:
+    threads:
+      max: 50
+      min-spare: 5

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.data.mapper.WarningRuleMapper">
+
+    <select id="selectEnabledByType" resultType="com.smartcampus.data.entity.WarningRule">
+        SELECT *
+        FROM data_warning_rule
+        WHERE warning_type = #{warningType}
+          AND enabled = 1
+          AND deleted = 0
+        ORDER BY priority ASC
+    </select>
+
+    <select id="selectByTypeAndScope" resultType="com.smartcampus.data.entity.WarningRule">
+        SELECT *
+        FROM data_warning_rule
+        WHERE warning_type = #{warningType}
+          AND enabled = 1
+          AND deleted = 0
+          AND (scope = #{scope} OR scope = 'ALL')
+        <if test="scopeId != null">
+            AND (scope_id = #{scopeId} OR scope_id IS NULL)
+        </if>
+        ORDER BY priority ASC
+    </select>
+
+</mapper>

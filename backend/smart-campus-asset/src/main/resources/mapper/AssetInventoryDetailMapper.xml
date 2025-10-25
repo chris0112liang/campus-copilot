@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.asset.mapper.AssetInventoryDetailMapper">
+
+    <resultMap id="BaseResultMap" type="com.smartcampus.asset.entity.AssetInventoryDetail">
+        <id column="id" property="id"/>
+        <result column="inventory_id" property="inventoryId"/>
+        <result column="asset_id" property="assetId"/>
+        <result column="expected_quantity" property="expectedQuantity"/>
+        <result column="actual_quantity" property="actualQuantity"/>
+        <result column="difference" property="difference"/>
+        <result column="remark" property="remark"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_by" property="updatedBy"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <!-- 根据盘点任务ID查询明细列表 -->
+    <select id="selectByInventoryId" resultMap="BaseResultMap">
+        SELECT * FROM asset_inventory_detail
+        WHERE inventory_id = #{inventoryId}
+        AND deleted = 0
+        ORDER BY created_time DESC
+    </select>
+
+</mapper>

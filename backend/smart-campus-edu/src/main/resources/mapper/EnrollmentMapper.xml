@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.edu.mapper.EnrollmentMapper">
+
+    <!-- 统计课程选课人数 -->
+    <select id="countByCourseId" resultType="int">
+        SELECT COUNT(*)
+        FROM enrollment
+        WHERE course_id = #{courseId}
+          AND status = 1
+    </select>
+
+    <!-- 根据学生ID、课程ID和学期查询选课记录 -->
+    <select id="selectByStudentAndCourse" resultType="com.smartcampus.edu.entity.Enrollment">
+        SELECT *
+        FROM enrollment
+        WHERE student_id = #{studentId}
+          AND course_id = #{courseId}
+          AND semester = #{semester}
+          AND status = 1
+        LIMIT 1
+    </select>
+
+    <!-- 删除选课记录（退选） -->
+    <delete id="deleteByStudentAndCourse">
+        DELETE FROM enrollment
+        WHERE student_id = #{studentId}
+          AND course_id = #{courseId}
+          AND semester = #{semester}
+    </delete>
+
+</mapper>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.finance.mapper.StudentFeeMapper">
+
+    <!-- 更新已缴金额和欠费金额 -->
+    <update id="updatePaidAmount">
+        UPDATE edu_student_fee
+        SET paid_amount = paid_amount + #{amount},
+            unpaid_amount = unpaid_amount - #{amount},
+            update_time = NOW()
+        WHERE id = #{feeId}
+        AND deleted = 0
+    </update>
+
+    <!-- 增加催缴次数 -->
+    <update id="incrementRemindCount">
+        UPDATE edu_student_fee
+        SET remind_count = remind_count + 1,
+            last_remind_time = NOW(),
+            first_remind_time = CASE
+                WHEN first_remind_time IS NULL THEN NOW()
+                ELSE first_remind_time
+            END,
+            update_time = NOW()
+        WHERE id = #{feeId}
+        AND deleted = 0
+    </update>
+
+</mapper>

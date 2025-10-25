@@ -1,0 +1,48 @@
+spring:
+  # 邮件配置（测试环境）
+  mail:
+    host: smtp.test.com
+    port: 587
+    username: test@test.com
+    password: test123
+    properties:
+      mail:
+        smtp:
+          auth: false
+          starttls:
+            enable: false
+
+  # Redis配置（测试环境）
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+
+  # 数据源配置（测试环境）
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL
+    username: sa
+    password:
+
+# JWT配置
+jwt:
+  secret: test-secret-key-must-be-at-least-256-bits-long-for-testing
+  expiration: 604800000
+
+# 认证配置
+auth:
+  mode: jwt
+  session:
+    max-concurrent: 2
+  password:
+    min-length: 8
+    max-length: 32
+    require-uppercase: true
+    require-lowercase: true
+    require-digit: true
+    require-special: true
+    expiry-days: 90
+    history-count: 5

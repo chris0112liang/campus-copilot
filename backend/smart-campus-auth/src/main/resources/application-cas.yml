@@ -1,0 +1,9 @@
+# CAS配置示例
+auth:
+  cas:
+    # 是否启用CAS认证（默认关闭）
+    enabled: false
+    # CAS Server URL
+    server-url: https://cas.example.edu
+    # 本服务的Service URL（CAS回调地址）
+    service-url: http://localhost:8100/api/auth/cas/callback

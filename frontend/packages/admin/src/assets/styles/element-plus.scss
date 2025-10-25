@@ -1,0 +1,32 @@
+/**
+ * Element Plus样式覆盖
+ *
+ * @author BaSui
+ * @date 2025-10-09
+ */
+
+// 覆盖Element Plus主题色
+:root {
+  --el-color-primary: #409eff;
+  --el-color-success: #67c23a;
+  --el-color-warning: #e6a23c;
+  --el-color-danger: #f56c6c;
+  --el-color-info: #909399;
+}
+
+// 表格样式优化
+.el-table {
+  .el-table__header {
+    th {
+      background-color: #f5f7fa;
+      color: #606266;
+      font-weight: 600;
+    }
+  }
+}
+
+// 分页样式优化
+.el-pagination {
+  margin-top: 20px;
+  justify-content: flex-end;
+}

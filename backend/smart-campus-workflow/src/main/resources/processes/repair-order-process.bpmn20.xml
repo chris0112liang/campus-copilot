@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.smartcampus.com/workflow">
+
+  <process id="repairOrderProcess" name="报修工单流程" isExecutable="true">
+    
+    <documentation>宿舍报修工单流程：学生提交报修 -> 宿管员审核 -> 维修人员接单 -> 维修完成 -> 学生确认 -> 结束</documentation>
+
+    <!-- 开始事件 -->
+    <startEvent id="startEvent" name="开始"/>
+
+    <!-- 宿管员审核任务 -->
+    <userTask id="dormManagerReview" name="宿管员审核" flowable:candidateGroups="dorm_manager">
+      <documentation>宿管员审核报修申请的真实性和紧急程度</documentation>
+    </userTask>
+
+    <!-- 判断审核结果 -->
+    <exclusiveGateway id="checkReviewGateway" name="判断审核结果"/>
+
+    <!-- 维修人员接单 -->
+    <userTask id="repairmanAccept" name="维修人员接单" flowable:candidateGroups="repairman">
+      <documentation>维修人员接单并前往维修</documentation>
+    </userTask>
+
+    <!-- 维修完成 -->
+    <userTask id="repairComplete" name="维修完成" flowable:assignee="${repairmanId}">
+      <documentation>维修人员完成维修并提交</documentation>
+    </userTask>
+
+    <!-- 学生确认 -->
+    <userTask id="studentConfirm" name="学生确认" flowable:assignee="${startUserId}">
+      <documentation>学生确认维修结果</documentation>
+    </userTask>
+
+    <!-- 判断学生确认结果 -->
+    <exclusiveGateway id="checkConfirmGateway" name="判断确认结果"/>
+
+    <!-- 审核拒绝 -->
+    <serviceTask id="rejectedTask" name="审核拒绝" flowable:class="com.smartcampus.workflow.delegate.RepairRejectedDelegate"/>
+
+    <!-- 工单完成 -->
+    <serviceTask id="completedTask" name="工单完成" flowable:class="com.smartcampus.workflow.delegate.RepairCompletedDelegate"/>
+
+    <!-- 结束事件 -->
+    <endEvent id="endEvent" name="结束"/>
+
+    <!-- 流程线 -->
+    <sequenceFlow sourceRef="startEvent" targetRef="dormManagerReview"/>
+    
+    <sequenceFlow sourceRef="dormManagerReview" targetRef="checkReviewGateway"/>
+    
+    <!-- 审核通过 -->
+    <sequenceFlow sourceRef="checkReviewGateway" targetRef="repairmanAccept">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 审核拒绝 -->
+    <sequenceFlow sourceRef="checkReviewGateway" targetRef="rejectedTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${!approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <sequenceFlow sourceRef="repairmanAccept" targetRef="repairComplete"/>
+    <sequenceFlow sourceRef="repairComplete" targetRef="studentConfirm"/>
+    <sequenceFlow sourceRef="studentConfirm" targetRef="checkConfirmGateway"/>
+    
+    <!-- 学生确认满意 -->
+    <sequenceFlow sourceRef="checkConfirmGateway" targetRef="completedTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${satisfied}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 学生不满意，回到维修人员 -->
+    <sequenceFlow sourceRef="checkConfirmGateway" targetRef="repairmanAccept">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${!satisfied}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <sequenceFlow sourceRef="rejectedTask" targetRef="endEvent"/>
+    <sequenceFlow sourceRef="completedTask" targetRef="endEvent"/>
+
+  </process>
+
+</definitions>

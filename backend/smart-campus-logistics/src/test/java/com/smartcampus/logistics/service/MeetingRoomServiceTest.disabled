@@ -1,0 +1,346 @@
+package com.smartcampus.logistics.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.smartcampus.common.core.exception.BusinessException;
+import com.smartcampus.logistics.BaseServiceTest;
+import com.smartcampus.logistics.dto.MeetingBookingDTO;
+import com.smartcampus.logistics.entity.MeetingBooking;
+import com.smartcampus.logistics.entity.MeetingRoom;
+import com.smartcampus.logistics.enums.BookingStatus;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.*;
+
+/**
+ * 会议室预约服务测试
+ *
+ * @author BaSui
+ * @date 2025-10-19
+ */
+@DisplayName("会议室预约服务测试")
+class MeetingRoomServiceTest extends BaseServiceTest {
+    
+    @Autowired
+    private MeetingRoomService meetingRoomService;
+    
+    // ==================== 会议室管理测试（4个） ====================
+    
+    @Test
+    @DisplayName("应该成功创建会议室")
+    void shouldCreateMeetingRoom() {
+        // Given
+        MeetingRoom room = new MeetingRoom();
+        room.setRoomName("第一会议室");
+        room.setRoomNo("MR001");
+        room.setLocation("行政楼-3楼-301");
+        room.setCapacity(20);
+        room.setEquipment("[\"投影仪\",\"音响\",\"白板\"]");
+        room.setStatus("AVAILABLE");
+        
+        // When
+        MeetingRoom created = meetingRoomService.createMeetingRoom(room);
+        
+        // Then
+        assertThat(created).isNotNull();
+        assertThat(created.getId()).isNotNull();
+        assertThat(created.getRoomNo()).isEqualTo("MR001");
+        assertThat(created.getCapacity()).isEqualTo(20);
+    }
+    
+    @Test
+    @DisplayName("应该成功更新会议室信息")
+    void shouldUpdateMeetingRoom() {
+        // Given
+        MeetingRoom room = createTestMeetingRoom("MR002", 15);
+        room.setCapacity(25);
+        room.setStatus("MAINTENANCE");
+        
+        // When
+        MeetingRoom updated = meetingRoomService.updateMeetingRoom(room);
+        
+        // Then
+        assertThat(updated.getCapacity()).isEqualTo(25);
+        assertThat(updated.getStatus()).isEqualTo("MAINTENANCE");
+    }
+    
+    @Test
+    @DisplayName("应该成功查询会议室详情")
+    void shouldGetMeetingRoomById() {
+        // Given
+        MeetingRoom room = createTestMeetingRoom("MR003", 30);
+        
+        // When
+        MeetingRoom found = meetingRoomService.getMeetingRoomById(room.getId());
+        
+        // Then
+        assertThat(found).isNotNull();
+        assertThat(found.getRoomNo()).isEqualTo("MR003");
+    }
+    
+    @Test
+    @DisplayName("应该成功查询可用会议室")
+    void shouldListAvailableRooms() {
+        // Given
+        createTestMeetingRoom("MR004", 20);
+        createTestMeetingRoom("MR005", 30);
+        createTestMeetingRoom("MR006", 40);
+        
+        LocalDateTime startTime = LocalDateTime.now().plusHours(2);
+        LocalDateTime endTime = LocalDateTime.now().plusHours(4);
+        
+        // When
+        List<MeetingRoom> rooms = meetingRoomService.listAvailableRooms(startTime, endTime, 25);
+        
+        // Then
+        assertThat(rooms).hasSizeGreaterThanOrEqualTo(2);
+        assertThat(rooms).allMatch(r -> r.getCapacity() >= 25);
+    }
+    
+    // ==================== 会议室预约测试（8个） ====================
+    
+    @Test
+    @DisplayName("应该成功预约会议室")
+    void shouldBookMeetingRoom() {
+        // Given
+        MeetingRoom room = createTestMeetingRoom("MR007", 50);
+        
+        MeetingBookingDTO bookingDTO = new MeetingBookingDTO();
+        bookingDTO.setRoomId(room.getId());
+        bookingDTO.setBookerId(1L);
+        bookingDTO.setBookerName("张三");
+        bookingDTO.setDepartment("行政部");
+        bookingDTO.setMeetingTitle("部门周会");
+        bookingDTO.setStartTime(LocalDateTime.now().plusHours(2));
+        bookingDTO.setEndTime(LocalDateTime.now().plusHours(4));
+        bookingDTO.setParticipantCount(15);
+        
+        // When
+        MeetingBooking booking = meetingRoomService.bookMeetingRoom(bookingDTO);
+        
+        // Then
+        assertThat(booking).isNotNull();
+        assertThat(booking.getId()).isNotNull();
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.PENDING);
+        assertThat(booking.getMeetingTitle()).isEqualTo("部门周会");
+    }
+    
+    @Test
+    @DisplayName("应该成功审批通过预约")
+    void shouldApproveBooking() {
+        // Given
+        MeetingBooking booking = createTestBooking();
+        
+        // When
+        MeetingBooking approved = meetingRoomService.approveBooking(booking.getId(), "同意");
+        
+        // Then
+        assertThat(approved.getStatus()).isEqualTo(BookingStatus.APPROVED);
+        assertThat(approved.getApprovalRemark()).isEqualTo("同意");
+    }
+    
+    @Test
+    @DisplayName("应该成功审批拒绝预约")
+    void shouldRejectBooking() {
+        // Given
+        MeetingBooking booking = createTestBooking();
+        
+        // When
+        MeetingBooking rejected = meetingRoomService.rejectBooking(booking.getId(), "时间冲突");
+        
+        // Then
+        assertThat(rejected.getStatus()).isEqualTo(BookingStatus.REJECTED);
+        assertThat(rejected.getApprovalRemark()).isEqualTo("时间冲突");
+    }
+    
+    @Test
+    @DisplayName("应该成功取消预约")
+    void shouldCancelBooking() {
+        // Given
+        MeetingBooking booking = createTestBooking();
+        
+        // When
+        MeetingBooking cancelled = meetingRoomService.cancelBooking(booking.getId());
+        
+        // Then
+        assertThat(cancelled.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+    }
+    
+    @Test
+    @DisplayName("应该检测到时间冲突")
+    void shouldDetectTimeConflict() {
+        // Given
+        MeetingRoom room = createTestMeetingRoom("MR008", 50);
+        
+        // 创建第一个预约
+        MeetingBookingDTO booking1 = new MeetingBookingDTO();
+        booking1.setRoomId(room.getId());
+        booking1.setBookerId(1L);
+        booking1.setMeetingTitle("会议1");
+        booking1.setStartTime(LocalDateTime.now().plusHours(2));
+        booking1.setEndTime(LocalDateTime.now().plusHours(4));
+        meetingRoomService.bookMeetingRoom(booking1);
+        
+        // 创建时间重叠的预约
+        MeetingBookingDTO booking2 = new MeetingBookingDTO();
+        booking2.setRoomId(room.getId());
+        booking2.setBookerId(2L);
+        booking2.setMeetingTitle("会议2");
+        booking2.setStartTime(LocalDateTime.now().plusHours(3)); // 重叠！
+        booking2.setEndTime(LocalDateTime.now().plusHours(5));
+        
+        // When & Then
+        assertThatThrownBy(() -> meetingRoomService.bookMeetingRoom(booking2))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("时间冲突");
+    }
+    
+    @Test
+    @DisplayName("应该验证容量")
+    void shouldValidateCapacity() {
+        // Given
+        MeetingRoom room = createTestMeetingRoom("MR009", 20);
+        
+        MeetingBookingDTO bookingDTO = new MeetingBookingDTO();
+        bookingDTO.setRoomId(room.getId());
+        bookingDTO.setBookerId(1L);
+        bookingDTO.setMeetingTitle("大型会议");
+        bookingDTO.setStartTime(LocalDateTime.now().plusHours(2));
+        bookingDTO.setEndTime(LocalDateTime.now().plusHours(4));
+        bookingDTO.setParticipantCount(30); // 超过容量！
+        
+        // When & Then
+        assertThatThrownBy(() -> meetingRoomService.bookMeetingRoom(bookingDTO))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("容量不足");
+    }
+    
+    @Test
+    @DisplayName("应该成功完成预约")
+    void shouldCompleteBooking() {
+        // Given
+        MeetingBooking booking = createTestBooking();
+        meetingRoomService.approveBooking(booking.getId(), "同意");
+        
+        // When
+        MeetingBooking completed = meetingRoomService.completeBooking(booking.getId());
+        
+        // Then
+        assertThat(completed.getStatus()).isEqualTo(BookingStatus.COMPLETED);
+        assertThat(completed.getActualEndTime()).isNotNull();
+    }
+    
+    @Test
+    @DisplayName("应该成功查询我的预约")
+    void shouldListMyBookings() {
+        // Given
+        Long bookerId = 1L;
+        createTestBooking(bookerId);
+        createTestBooking(bookerId);
+        
+        Page<MeetingBooking> page = new Page<>(1, 10);
+        
+        // When
+        IPage<MeetingBooking> result = meetingRoomService.listMyBookings(bookerId, page);
+        
+        // Then
+        assertThat(result.getRecords()).hasSizeGreaterThanOrEqualTo(2);
+        assertThat(result.getRecords()).allMatch(b -> b.getBookerId().equals(bookerId));
+    }
+    
+    // ==================== 异常场景测试（3个） ====================
+    
+    @Test
+    @DisplayName("当会议室不存在时应该抛出异常")
+    void shouldThrowExceptionWhenRoomNotFound() {
+        // When & Then
+        assertThatThrownBy(() -> meetingRoomService.getMeetingRoomById(99999L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("会议室不存在");
+    }
+    
+    @Test
+    @DisplayName("当时间冲突时应该抛出异常")
+    void shouldThrowExceptionWhenTimeConflict() {
+        // Given
+        MeetingRoom room = createTestMeetingRoom("MR010", 50);
+        createTestBooking(room.getId(), LocalDateTime.now().plusHours(2), LocalDateTime.now().plusHours(4));
+        
+        // When & Then
+        MeetingBookingDTO bookingDTO = new MeetingBookingDTO();
+        bookingDTO.setRoomId(room.getId());
+        bookingDTO.setBookerId(2L);
+        bookingDTO.setMeetingTitle("冲突会议");
+        bookingDTO.setStartTime(LocalDateTime.now().plusHours(3));
+        bookingDTO.setEndTime(LocalDateTime.now().plusHours(5));
+        
+        assertThatThrownBy(() -> meetingRoomService.bookMeetingRoom(bookingDTO))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("时间冲突");
+    }
+    
+    @Test
+    @DisplayName("当容量不足时应该抛出异常")
+    void shouldThrowExceptionWhenInsufficientCapacity() {
+        // Given
+        MeetingRoom room = createTestMeetingRoom("MR011", 10);
+        
+        // When & Then
+        MeetingBookingDTO bookingDTO = new MeetingBookingDTO();
+        bookingDTO.setRoomId(room.getId());
+        bookingDTO.setBookerId(1L);
+        bookingDTO.setMeetingTitle("超容量会议");
+        bookingDTO.setStartTime(LocalDateTime.now().plusHours(2));
+        bookingDTO.setEndTime(LocalDateTime.now().plusHours(4));
+        bookingDTO.setParticipantCount(20);
+        
+        assertThatThrownBy(() -> meetingRoomService.bookMeetingRoom(bookingDTO))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("容量不足");
+    }
+    
+    // ==================== 辅助方法 ====================
+    
+    private MeetingRoom createTestMeetingRoom(String roomNo, Integer capacity) {
+        MeetingRoom room = new MeetingRoom();
+        room.setRoomName(roomNo + "会议室");
+        room.setRoomNo(roomNo);
+        room.setLocation("行政楼-3楼");
+        room.setCapacity(capacity);
+        room.setEquipment("[\"投影仪\"]");
+        room.setStatus("AVAILABLE");
+        return meetingRoomService.createMeetingRoom(room);
+    }
+    
+    private MeetingBooking createTestBooking() {
+        MeetingRoom room = createTestMeetingRoom("MR" + System.currentTimeMillis(), 50);
+        return createTestBooking(room.getId(), LocalDateTime.now().plusHours(10), LocalDateTime.now().plusHours(12));
+    }
+    
+    private MeetingBooking createTestBooking(Long bookerId) {
+        MeetingRoom room = createTestMeetingRoom("MR" + System.currentTimeMillis(), 50);
+        return createTestBooking(room.getId(), bookerId, LocalDateTime.now().plusHours(10), LocalDateTime.now().plusHours(12));
+    }
+    
+    private MeetingBooking createTestBooking(Long roomId, LocalDateTime startTime, LocalDateTime endTime) {
+        return createTestBooking(roomId, 1L, startTime, endTime);
+    }
+    
+    private MeetingBooking createTestBooking(Long roomId, Long bookerId, LocalDateTime startTime, LocalDateTime endTime) {
+        MeetingBookingDTO bookingDTO = new MeetingBookingDTO();
+        bookingDTO.setRoomId(roomId);
+        bookingDTO.setBookerId(bookerId);
+        bookingDTO.setBookerName("张三");
+        bookingDTO.setDepartment("行政部");
+        bookingDTO.setMeetingTitle("测试会议");
+        bookingDTO.setStartTime(startTime);
+        bookingDTO.setEndTime(endTime);
+        bookingDTO.setParticipantCount(10);
+        return meetingRoomService.bookMeetingRoom(bookingDTO);
+    }
+}

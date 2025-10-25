@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!--
+    教室Mapper XML映射文件
+    @author BaSui
+    @date 2025-10-09
+-->
+<mapper namespace="com.smartcampus.edu.mapper.ClassroomMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.smartcampus.edu.entity.Classroom">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="building" property="building"/>
+        <result column="floor" property="floor"/>
+        <result column="capacity" property="capacity"/>
+        <result column="type" property="type"/>
+        <result column="facilities" property="facilities"/>
+        <result column="status" property="status"/>
+        <result column="available_time" property="availableTime"/>
+        <result column="unavailable_periods" property="unavailablePeriods"/>
+        <result column="priority" property="priority"/>
+        <result column="usage_rate" property="usageRate"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 基础列 -->
+    <sql id="Base_Column_List">
+        id, name, building, floor, capacity, type, facilities, status,
+        available_time, unavailable_periods, priority, usage_rate, remark,
+        create_time, update_time, deleted
+    </sql>
+
+    <!-- 查询可用教室列表（按条件筛选） -->
+    <select id="selectAvailableClassrooms" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM edu_classroom
+        WHERE deleted = 0
+        AND status = #{status}
+        <if test="minCapacity != null">
+            AND capacity &gt;= #{minCapacity}
+        </if>
+        <if test="type != null">
+            AND type = #{type}
+        </if>
+        <if test="building != null and building != ''">
+            AND building = #{building}
+        </if>
+        ORDER BY priority DESC, capacity ASC
+    </select>
+
+    <!-- 查询指定时间段空闲的教室 -->
+    <select id="selectFreeClassrooms" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM edu_classroom c
+        WHERE c.deleted = 0
+          AND c.status = 1
+          AND c.capacity &gt;= #{minCapacity}
+          AND c.id NOT IN (
+              SELECT DISTINCT cs.classroom_id
+              FROM edu_course_schedule cs
+              WHERE cs.deleted = 0
+                AND cs.semester = #{semester}
+                AND cs.week_day = #{weekDay}
+                AND cs.classroom_id IS NOT NULL
+                -- 周次重叠检测
+                AND cs.start_week &lt;= #{endWeek}
+                AND cs.end_week &gt;= #{startWeek}
+                -- 时间重叠检测
+                AND cs.start_time &lt; #{endTime}
+                AND cs.end_time &gt; #{startTime}
+          )
+        ORDER BY c.priority DESC, c.capacity ASC
+    </select>
+
+    <!-- 按优先级排序查询教室 -->
+    <select id="selectByPriority" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM edu_classroom
+        WHERE deleted = 0
+          AND status = 1
+        <if test="minCapacity != null">
+            AND capacity &gt;= #{minCapacity}
+        </if>
+        <if test="type != null">
+            AND type = #{type}
+        </if>
+        ORDER BY priority DESC, capacity ASC
+    </select>
+
+    <!-- 统计教室利用率 -->
+    <select id="selectClassroomUtilization" resultMap="BaseResultMap">
+        SELECT
+            c.id,
+            c.name,
+            c.building,
+            c.floor,
+            c.capacity,
+            c.type,
+            c.status,
+            c.priority,
+            COALESCE(
+                CAST(
+                    (SELECT COUNT(DISTINCT cs.week_day || '-' || cs.start_time)
+                     FROM edu_course_schedule cs
+                     WHERE cs.classroom_id = c.id
+                       AND cs.semester = #{semester}
+                       AND cs.deleted = 0) * 100.0 / 30.0
+                AS DECIMAL(5, 2)),
+                0.00
+            ) AS usage_rate
+        FROM edu_classroom c
+        WHERE c.deleted = 0
+          AND c.status = 1
+        ORDER BY usage_rate DESC
+    </select>
+
+    <!-- 按楼栋统计教室数量 -->
+    <select id="countByBuilding" resultType="java.util.Map">
+        SELECT
+            building AS building,
+            COUNT(*) AS count,
+            SUM(capacity) AS total_capacity,
+            ROUND(AVG(capacity), 0) AS avg_capacity
+        FROM edu_classroom
+        WHERE deleted = 0
+          AND status = 1
+        GROUP BY building
+        ORDER BY building
+    </select>
+
+    <!-- 按类型统计教室数量 -->
+    <select id="countByType" resultType="java.util.Map">
+        SELECT
+            CASE type
+                WHEN 1 THEN '普通教室'
+                WHEN 2 THEN '多媒体教室'
+                WHEN 3 THEN '实验室'
+                WHEN 4 THEN '阶梯教室'
+                ELSE '未知'
+            END AS type_name,
+            type,
+            COUNT(*) AS count,
+            SUM(capacity) AS total_capacity,
+            ROUND(AVG(capacity), 0) AS avg_capacity
+        FROM edu_classroom
+        WHERE deleted = 0
+          AND status = 1
+        GROUP BY type
+        ORDER BY type
+    </select>
+
+</mapper>

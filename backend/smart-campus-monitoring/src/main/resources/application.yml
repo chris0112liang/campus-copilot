@@ -1,0 +1,39 @@
+# 监控模块配置
+
+spring:
+  application:
+    name: smart-campus-monitoring
+
+# SkyWalking配置
+skywalking:
+  agent:
+    service-name: ${spring.application.name}
+    backend-service: ${SKYWALKING_OAP_ADDRESS:127.0.0.1:11800}
+    sampling-rate: ${SKYWALKING_SAMPLING_RATE:1}  # 生产环境建议0.1（10%）
+    slow-sql-threshold: 3000  # 慢SQL阈值3秒
+
+# Prometheus配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: prometheus,health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+      environment: ${SPRING_PROFILES_ACTIVE:default}
+
+# 钉钉告警配置
+dingtalk:
+  webhook: ${DINGTALK_WEBHOOK:}
+  enabled: ${DINGTALK_ENABLED:false}
+  policy:
+    rules: []  # 可按需配置动态@策略：基于 environment/application/uri/alertname 的正则匹配

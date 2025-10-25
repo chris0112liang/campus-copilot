@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.smartcampus</groupId>
+        <artifactId>smart-campus-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>smart-campus-workflow</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Smart Campus Workflow</name>
+    <description>工作流引擎模块 - 基于 Flowable 实现流程审批</description>
+
+    <dependencies>
+        <!-- 依赖公共模块 -->
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-common-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-common-core</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-common-util</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-common-cache</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-common-persistence</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- 依赖系统模块（需要 User、Role 等） -->
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-system</artifactId>
+        </dependency>
+
+        <!-- 依赖通知模块（复用站内信、邮件等通知能力） -->
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-notice</artifactId>
+        </dependency>
+
+        <!-- Spring Web -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- Bean 校验 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- Spring Data Redis -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <!-- Flowable 工作流引擎 -->
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Flowable 核心引擎（包含历史任务API） -->
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-engine</artifactId>
+            <version>${flowable.version}</version>
+        </dependency>
+
+        <!-- Flowable 通用 REST 支持（IdentityLink 等依赖） -->
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-common-rest</artifactId>
+            <version>${flowable.version}</version>
+        </dependency>
+
+        <!-- Flowable REST API -->
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-spring-boot-starter-rest</artifactId>
+        </dependency>
+
+        <!-- Flowable Actuator -->
+        <dependency>
+            <groupId>org.flowable</groupId>
+            <artifactId>flowable-spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!-- Knife4j API 文档 -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- 测试依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Mockito -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-inline</artifactId>
+            <scope>test</scope>
+        </dependency>
+    
+        <!-- Common Test Infrastructure -->
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-common-core</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

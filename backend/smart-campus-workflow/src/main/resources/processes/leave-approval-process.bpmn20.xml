@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+             xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC"
+             xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://www.smartcampus.com/workflow">
+
+  <process id="leaveApprovalProcess" name="请假审批流程" isExecutable="true">
+    
+    <documentation>学生请假审批流程：学生提交请假申请 -> 辅导员审批 -> 系主任审批（超过3天）-> 结束</documentation>
+
+    <!-- 开始事件 -->
+    <startEvent id="startEvent" name="开始"/>
+
+    <!-- 辅导员审批任务 -->
+    <userTask id="counselorApproval" name="辅导员审批" flowable:candidateGroups="counselor">
+      <documentation>辅导员审批学生请假申请</documentation>
+    </userTask>
+
+    <!-- 判断请假天数 -->
+    <exclusiveGateway id="checkDaysGateway" name="判断请假天数"/>
+
+    <!-- 系主任审批任务 -->
+    <userTask id="directorApproval" name="系主任审批" flowable:candidateGroups="director">
+      <documentation>系主任审批超过3天的请假申请</documentation>
+    </userTask>
+
+    <!-- 审批通过 -->
+    <serviceTask id="approvedTask" name="审批通过" flowable:class="com.smartcampus.workflow.delegate.LeaveApprovedDelegate"/>
+
+    <!-- 审批拒绝 -->
+    <serviceTask id="rejectedTask" name="审批拒绝" flowable:class="com.smartcampus.workflow.delegate.LeaveRejectedDelegate"/>
+
+    <!-- 结束事件 -->
+    <endEvent id="endEvent" name="结束"/>
+
+    <!-- 流程线 -->
+    <sequenceFlow sourceRef="startEvent" targetRef="counselorApproval"/>
+    
+    <sequenceFlow sourceRef="counselorApproval" targetRef="checkDaysGateway"/>
+    
+    <!-- 请假天数 <= 3天，直接结束 -->
+    <sequenceFlow sourceRef="checkDaysGateway" targetRef="approvedTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${approved && days <= 3}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 请假天数 > 3天，需要系主任审批 -->
+    <sequenceFlow sourceRef="checkDaysGateway" targetRef="directorApproval">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${approved && days > 3}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 辅导员拒绝 -->
+    <sequenceFlow sourceRef="checkDaysGateway" targetRef="rejectedTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${!approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <!-- 系主任审批后 -->
+    <sequenceFlow sourceRef="directorApproval" targetRef="approvedTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <sequenceFlow sourceRef="directorApproval" targetRef="rejectedTask">
+      <conditionExpression xsi:type="tFormalExpression">
+        <![CDATA[${!approved}]]>
+      </conditionExpression>
+    </sequenceFlow>
+    
+    <sequenceFlow sourceRef="approvedTask" targetRef="endEvent"/>
+    <sequenceFlow sourceRef="rejectedTask" targetRef="endEvent"/>
+
+  </process>
+
+</definitions>

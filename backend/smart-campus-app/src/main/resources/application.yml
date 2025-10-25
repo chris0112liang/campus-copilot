@@ -1,0 +1,590 @@
+# ===========================================
+# 智慧校园系统 - 多数据库配置文件
+# 支持: MySQL/PostgreSQL切换 + MongoDB + Redis集群
+# ===========================================
+# 使用方式:
+#   1. 设置环境变量 DB_TYPE=mysql 或 DB_TYPE=postgresql
+#   2. 设置环境变量 REDIS_MODE=standalone/sentinel/cluster
+#   3. 启动: java -jar app.jar --spring.profiles.active=multi-db
+# ===========================================
+
+spring:
+  application:
+    name: smart-campus
+
+  # =============== 循环依赖控制 ===============
+  # 临时允许循环引用（建议重构后删除此配置）
+  main:
+    allow-circular-references: true
+
+  # =============== MVC配置 ===============
+  # 禁用favicon.ico处理，避免500错误
+  mvc:
+    favicon:
+      enabled: false
+
+  # =============== 环境变量导入 ===============
+  # 支持多路径查找.env文件（从任意目录启动都能找到）
+  config:
+    import:
+      - optional:file:.env[.properties]           # 当前目录
+      - optional:file:../.env[.properties]        # 上级目录 (backend/)
+      - optional:file:../../.env[.properties]     # 根目录
+      - optional:file:../../../.env[.properties]  # 兼容更深层级
+
+  # =============== 数据源配置 (MySQL/PostgreSQL/Oracle可切换) ===============
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    # 数据库类型: postgresql(默认) | mysql | oracle
+    db-type: ${DB_TYPE:postgresql}
+
+    # 根据DB_TYPE动态设置驱动和URL
+    # PostgreSQL: org.postgresql.Driver
+    # MySQL: com.mysql.cj.jdbc.Driver
+    # Oracle: oracle.jdbc.OracleDriver
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+
+    # URL示例:
+    # PostgreSQL: jdbc:postgresql://localhost:5432/smart_campus
+    # MySQL: jdbc:mysql://localhost:3306/smart_campus?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf8mb4
+    # Oracle: jdbc:oracle:thin:@localhost:1521:ORCL
+    # 优先使用 DB_URL，如果未设置则根据 DB_HOST/DB_PORT/DB_NAME 动态构建
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:smart_campus}}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+
+    # Druid连接池配置（WSL2优化）
+    druid:
+      initial-size: ${DB_POOL_INITIAL_SIZE:10}
+      min-idle: ${DB_POOL_MIN_IDLE:10}
+      max-active: ${DB_POOL_MAX_ACTIVE:50}
+      max-wait: ${DB_POOL_MAX_WAIT:3000}
+      time-between-eviction-runs-millis: 60000
+      min-evictable-idle-time-millis: 300000
+      # 根据数据库类型动态设置验证查询
+      validation-query: ${DB_VALIDATION_QUERY:SELECT 1}
+      test-while-idle: ${DB_TEST_WHILE_IDLE:true}
+      test-on-borrow: ${DB_TEST_ON_BORROW:false}
+      test-on-return: false
+      # WSL2性能优化
+      keep-alive: true
+      keep-alive-between-time-millis: 120000  # 必须 > time-between-eviction-runs-millis (60s)
+      pool-prepared-statements: true
+      max-pool-prepared-statement-per-connection-size: 20
+      # 禁用wall防火墙过滤器,避免误拦截PostgreSQL部分索引语法(CREATE INDEX ... WHERE)
+      filters: stat
+      connection-properties: druid.stat.mergeSql=true;druid.stat.slowSqlMillis=5000
+      web-stat-filter:
+        enabled: true
+        url-pattern: /*
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        reset-enable: false
+        login-username: ${DRUID_USERNAME:admin}
+        login-password: ${DRUID_PASSWORD:admin}
+
+  # =============== Redis配置 (单机模式) ===============
+  data:
+    redis:
+      # 单机模式配置（直接从环境变量读取）
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+
+      # 通用配置
+      timeout: ${REDIS_TIMEOUT:5000}ms
+      connect-timeout: ${REDIS_TIMEOUT:5000}ms
+      lettuce:
+        pool:
+          max-active: ${REDIS_POOL_MAX_ACTIVE:8}
+          max-idle: ${REDIS_POOL_MAX_IDLE:8}
+          min-idle: ${REDIS_POOL_MIN_IDLE:0}
+          max-wait: ${REDIS_POOL_MAX_WAIT:-1}ms
+        shutdown-timeout: 100ms
+
+    # =============== MongoDB配置 (AI聊天记录/日志存储) ===============
+    mongodb:
+      # MongoDB连接URI (优先级高于下面的配置)
+      # 格式: mongodb://用户名:密码@主机:端口/数据库?authSource=admin
+      uri: ${MONGO_URI:mongodb://${MONGO_USERNAME:root}:${MONGO_PASSWORD:123456}@${MONGO_HOST:localhost}:${MONGO_PORT:27017}/${MONGO_DATABASE:smart_campus_ai}?authSource=admin}
+
+      # 连接池配置
+      auto-index-creation: true
+      uuid-representation: standard
+
+  # Spring Cache配置 (使用Redis)
+  cache:
+    type: redis
+    redis:
+      time-to-live: 3600000   # 1小时（默认）
+      key-prefix: "smart-campus:cache:"
+      use-key-prefix: true
+      cache-null-values: true  # 改为true，防止缓存穿透
+
+cache:
+  governance:
+    refresh-ahead: 60s
+    hot-key-window: 60s
+    hot-key-threshold: 200
+    refresh-concurrency: 4
+    cache-null-value: true
+    null-value-ttl: 30s
+    max-retry: 3
+    retry-backoff: 150ms
+
+  # RabbitMQ配置 (可选)
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: /
+    listener:
+      simple:
+        concurrency: 5
+        max-concurrency: 10
+        prefetch: 1
+        auto-startup: true
+        acknowledge-mode: manual
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 5000
+          multiplier: 2
+          max-interval: 30000
+
+  # 邮件服务配置
+  mail:
+    host: ${MAIL_HOST:smtp.qq.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:noreply@smartcampus.com}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            enable: false
+          connectiontimeout: 5000
+          timeout: 3000
+          writetimeout: 5000
+    test-connection: false
+
+  # =============== Flyway 数据库迁移配置 ===============
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+    baseline-on-migrate: ${FLYWAY_BASELINE:true}
+    baseline-version: 0
+    
+    # 🔥 核心：根据DB_TYPE动态选择迁移脚本路径
+    # PostgreSQL: classpath:db/migration-postgresql
+    # MySQL:      classpath:db/migration-mysql
+    # Oracle:     classpath:db/migration-oracle
+    # locations: classpath:db/migration-${spring.datasource.db-type:postgresql}
+    # 临时硬编码PostgreSQL路径（动态配置解析失败）
+    locations: classpath:db/migration-postgresql
+    
+    # 验证开关（首次启动建议关闭）
+    validate-on-migrate: ${FLYWAY_VALIDATE:false}
+    
+    # 根据数据库类型设置schema
+    # PostgreSQL: public | MySQL: smart_campus | Oracle: SMART_CAMPUS
+    schemas: ${FLYWAY_SCHEMAS:public}
+    
+    # 清理数据库（生产环境务必设为true）
+    clean-disabled: ${FLYWAY_CLEAN_DISABLED:true}
+    
+    # 表名前缀
+    table: flyway_schema_history
+    
+    # 编码UTF-8
+    encoding: UTF-8
+    
+    # 连接重试次数
+    connect-retries: 3
+    
+    # 允许乱序执行（开发环境方便）
+    out-of-order: true
+    
+    # 禁用占位符替换（避免SQL中的${}被误解析）
+    placeholder-replacement: false
+    
+    # 占位符配置（预留扩展）
+    placeholders:
+      dbType: ${spring.datasource.db-type:postgresql}
+
+  # =============== LDAP配置（可选） ===============
+  ldap:
+    # LDAP服务器地址
+    urls: ${LDAP_URLS:ldap://localhost:389}
+    # Base DN
+    base: ${LDAP_BASE:dc=smartcampus,dc=edu}
+    # 管理员DN（用于查询）
+    username: ${LDAP_USERNAME:cn=admin,dc=smartcampus,dc=edu}
+    # 管理员密码
+    password: ${LDAP_PASSWORD:admin123}
+
+# 服务器配置
+server:
+  port: ${SERVER_PORT:8100}
+  servlet:
+    context-path: /
+
+# MyBatis-Plus配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      # 主键类型（雪花算法）
+      id-type: ASSIGN_ID
+      # 逻辑删除配置
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+# JWT配置
+jwt:
+  secret: ${JWT_SECRET:} # 生产环境必须从环境变量读取，无默认值
+  expiration: ${JWT_EXPIRATION:7200000}
+  redis-key-prefix: login:token
+
+# 日志配置
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.smartcampus: ${LOG_LEVEL_SMARTCAMPUS:DEBUG}
+    com.baomidou.mybatisplus: ${LOG_LEVEL_MYBATIS:INFO}
+    org.springframework.data.mongodb: ${LOG_LEVEL_MONGODB:DEBUG}
+  pattern:
+    console: '%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n'
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        register-health-indicator: true
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 5
+    instances:
+      cache-redis:
+        base-config: default
+
+outbox:
+  relay-batch-size: 100
+  retry-batch-size: 100
+  max-retry: 5
+  retry-backoff-seconds: 60
+  relay-cron: "0/30 * * * * ?"
+  retry-cron: "0 */2 * * * ?"
+  reconciliation-cron: "0 0 2 * * ?"
+
+# Actuator监控配置
+management:
+  endpoints:
+    web:
+      exposure:
+        include: ${ACTUATOR_ENDPOINTS:*}
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: ${ACTUATOR_HEALTH_SHOW_DETAILS:always}
+  health:
+    defaults:
+      enabled: true
+    mongo:
+      enabled: true
+    redis:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: ${ENV:dev}
+      db-type: ${DB_TYPE:postgresql}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 200ms,500ms,1s,3s
+    export:
+      prometheus:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+# Knife4j API文档配置
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: com.smartcampus
+
+knife4j:
+  enable: ${SWAGGER_ENABLED:true}
+  setting:
+    language: zh_cn
+
+# AI服务配置
+ai:
+  # AI服务开关
+  enabled: ${AI_ENABLED:true}
+
+  # 是否允许在无配置时启动（仅返回错误提示）
+  allow-no-config: ${AI_ALLOW_NO_CONFIG:true}
+
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    api-url: ${OPENAI_API_URL:https://api.openai.com/v1/chat/completions}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+    model:
+      default: gpt-3.5-turbo
+      grading: gpt-4
+      timeout: 60000
+  deepseek:
+    api-key: ${DEEPSEEK_API_KEY:}
+    api-url: ${DEEPSEEK_API_URL:https://api.deepseek.com/v1/chat/completions}
+    base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+    model:
+      default: deepseek-chat
+      timeout: 60000
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    api-url: ${GEMINI_API_URL:https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent}
+    base-url: ${GEMINI_BASE_URL:https://generativelanguage.googleapis.com}
+  zai:
+    api-key: ${ZAI_API_KEY:}
+    api-url: ${ZAI_API_URL:https://api.z.ai/v1/chat/completions}
+    base-url: ${ZAI_BASE_URL:https://api.z.ai}
+    model:
+      default: z-ai-default
+      timeout: 60000
+  request:
+    timeout: ${AI_REQUEST_TIMEOUT:30}
+    max-retries: ${AI_MAX_RETRIES:3}
+  cache:
+    max-cached-messages: 20
+    ttl: 604800  # 7天
+
+# 文件存储配置
+file:
+  storage:
+    type: ${FILE_STORAGE_TYPE:local}
+    local:
+      base-path: ${FILE_STORAGE_PATH:./uploads}
+      url-prefix: ${FILE_URL_PREFIX:http://localhost:8100/api/files}
+    oss:
+      endpoint: ${OSS_ENDPOINT:}
+      access-key: ${OSS_ACCESS_KEY:}
+      secret-key: ${OSS_SECRET_KEY:}
+      bucket: ${OSS_BUCKET:smart-campus}
+  upload:
+    max-size: ${FILE_MAX_SIZE:10485760}
+    allowed-types:
+      - image/jpeg
+      - image/png
+      - image/gif
+      - application/pdf
+      - application/msword
+      - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+      - application/vnd.ms-excel
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+# 安全配置
+security:
+  # 数据加密配置
+  encryption:
+    # AES-256密钥（32字节）
+    # 生产环境必须从环境变量读取: ${ENCRYPTION_KEY}
+    # 可使用AesEncryptor.generateKey()生成密钥
+    key: ${ENCRYPTION_KEY:} # 生产环境必须从环境变量读取，无默认值
+    # 是否启用自动加密拦截器
+    auto-encrypt: ${AUTO_ENCRYPT:true}
+
+  # 生产环境建议开启（需要SSL证书）
+  require-https: ${SECURITY_REQUIRE_HTTPS:false}
+
+  # 秘钥托管配置（默认env，从环境变量/配置读取；生产建议使用vault）
+  secrets:
+    provider: ${SECRETS_PROVIDER:env}   # env | vault
+    vault-url: ${VAULT_ADDR:}
+    vault-token: ${VAULT_TOKEN:}
+    vault-mount: ${VAULT_MOUNT:secret}
+
+  # 网关能力（精简版，默认关闭；需要时按需开启）
+  gateway:
+    api-key-enabled: ${GATEWAY_API_KEY_ENABLED:true}
+    # 允许匿名访问的路径（Ant表达式）
+    anonymous-paths:
+      - /doc.html
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /swagger-resources/**
+      - /webjars/**
+      - /favicon.ico
+      - /error
+      - /actuator/**
+      - /api/auth/**
+    # IP 白名单（留空表示不启用）
+    ip-allowlist: []
+    # API Key 列表（已迁移到数据库 gateway_api_key；此处留空）
+    api-keys: { }
+    # 限流
+    rate-limit:
+      enabled: ${GATEWAY_RATELIMIT_ENABLED:false}
+      window-seconds: ${GATEWAY_RATELIMIT_WINDOW:1}
+      per-ip-limit: ${GATEWAY_RATELIMIT_PER_IP:50}
+      per-api-key-limit: ${GATEWAY_RATELIMIT_PER_KEY:0}
+      redis-key-prefix: ${GATEWAY_RATELIMIT_PREFIX:smartcampus:ratelimit}
+    # HMAC 验签
+    hmac:
+      enabled: ${GATEWAY_HMAC_ENABLED:true}
+      header-signature: ${GATEWAY_HMAC_HEADER_SIGNATURE:X-Signature}
+      header-timestamp: ${GATEWAY_HMAC_HEADER_TS:X-Timestamp}
+      allowed-skew-seconds: ${GATEWAY_HMAC_SKEW:300}
+      include-body: ${GATEWAY_HMAC_INCLUDE_BODY:true}
+      include-query: ${GATEWAY_HMAC_INCLUDE_QUERY:true}
+      algorithm: ${GATEWAY_HMAC_ALGO:HmacSHA256}
+      nonce-enabled: ${GATEWAY_HMAC_NONCE_ENABLED:true}
+      header-nonce: ${GATEWAY_HMAC_HEADER_NONCE:X-Nonce}
+      nonce-ttl-seconds: ${GATEWAY_HMAC_NONCE_TTL:300}
+      nonce-key-prefix: ${GATEWAY_HMAC_NONCE_PREFIX:smartcampus:nonce}
+
+# 认证配置
+auth:
+  # 会话管理配置
+  session:
+    # 最大并发会话数（同一用户最多允许多少个设备同时登录）
+    # 默认: 2 (允许2台设备同时登录，超过会踢出最早的设备)
+    max-concurrent: ${AUTH_SESSION_MAX_CONCURRENT:2}
+  
+  # 密码策略配置
+  password:
+    # 密码最小长度
+    min-length: ${AUTH_PASSWORD_MIN_LENGTH:8}
+    # 密码最大长度
+    max-length: ${AUTH_PASSWORD_MAX_LENGTH:32}
+    # 是否要求大写字母
+    require-uppercase: ${AUTH_PASSWORD_REQUIRE_UPPERCASE:true}
+    # 是否要求小写字母
+    require-lowercase: ${AUTH_PASSWORD_REQUIRE_LOWERCASE:true}
+    # 是否要求数字
+    require-digit: ${AUTH_PASSWORD_REQUIRE_DIGIT:true}
+    # 是否要求特殊字符
+    require-special: ${AUTH_PASSWORD_REQUIRE_SPECIAL:true}
+    # 密码有效期（天）
+    expiry-days: ${AUTH_PASSWORD_EXPIRY_DAYS:90}
+    # 密码历史记录数量（防止重复使用最近N个密码）
+    history-count: ${AUTH_PASSWORD_HISTORY_COUNT:5}
+  
+  # MFA多因素认证配置
+  mfa:
+    # 应用名称（显示在Google Authenticator等App中）
+    issuer: ${AUTH_MFA_ISSUER:SmartCampus}
+    # 备用码数量
+    backup-codes-count: ${AUTH_MFA_BACKUP_CODES:10}
+
+  # 人脸识别配置
+  face:
+    enabled: ${AUTH_FACE_ENABLED:true}
+    mock-mode: ${AUTH_FACE_MOCK_MODE:true}
+    provider: ${AUTH_FACE_PROVIDER:aliyun}
+    access-key-id: ${AUTH_FACE_ACCESS_KEY_ID:}
+    access-key-secret: ${AUTH_FACE_ACCESS_KEY_SECRET:}
+    endpoint: ${AUTH_FACE_ENDPOINT:}
+    comparison-threshold: ${AUTH_FACE_THRESHOLD:0.75}
+
+# =============== 外部系统集成配置 ===============
+integration:
+  # 智慧教育平台
+  smart-edu:
+    mock-mode: ${INTEGRATION_SMART_EDU_MOCK:true}
+    api-url: ${INTEGRATION_SMART_EDU_API_URL:}
+    api-key: ${INTEGRATION_SMART_EDU_API_KEY:}
+
+  # 1+X证书平台
+  vocational-cert:
+    mock-mode: ${INTEGRATION_VOCATIONAL_CERT_MOCK:true}
+    api-url: ${INTEGRATION_VOCATIONAL_CERT_API_URL:}
+    api-key: ${INTEGRATION_VOCATIONAL_CERT_API_KEY:}
+
+  # 省教育厅平台
+  edu-bureau:
+    mock-mode: ${INTEGRATION_EDU_BUREAU_MOCK:true}
+    api-url: ${INTEGRATION_EDU_BUREAU_API_URL:}
+    api-key: ${INTEGRATION_EDU_BUREAU_API_KEY:}
+
+  # 学信网
+  chsi:
+    mock-mode: ${INTEGRATION_CHSI_MOCK:true}
+    api-url: ${INTEGRATION_CHSI_API_URL:}
+    api-key: ${INTEGRATION_CHSI_API_KEY:}
+
+# =============== 财务模块配置 ===============
+finance:
+  # 发票配置
+  invoice:
+    mock-mode: ${FINANCE_INVOICE_MOCK:true}
+    tax-platform:
+      api-url: ${FINANCE_TAX_API_URL:}
+      taxpayer-id: ${FINANCE_TAXPAYER_ID:}
+      api-key: ${FINANCE_TAX_API_KEY:}
+    oss:
+      bucket: ${FINANCE_OSS_BUCKET:smart-campus-invoices}
+
+  # 银行对账配置
+  reconciliation:
+    mock-mode: ${FINANCE_RECONCILIATION_MOCK:true}
+    bank:
+      icbc:
+        account-no: ${FINANCE_BANK_ICBC_ACCOUNT:}
+        api-key: ${FINANCE_BANK_ICBC_API_KEY:}
+      ccb:
+        account-no: ${FINANCE_BANK_CCB_ACCOUNT:}
+        api-key: ${FINANCE_BANK_CCB_API_KEY:}
+    wechat:
+      mch-id: ${FINANCE_WECHAT_MCH_ID:}
+      api-key: ${FINANCE_WECHAT_API_KEY:}
+    alipay:
+      app-id: ${FINANCE_ALIPAY_APP_ID:}
+      private-key: ${FINANCE_ALIPAY_PRIVATE_KEY:}
+
+# =============== 通知模块配置 ===============
+notice:
+  # 推送服务配置
+  push:
+    mock-mode: ${NOTICE_PUSH_MOCK:true}
+    jpush:
+      app-key: ${NOTICE_JPUSH_APP_KEY:}
+      master-secret: ${NOTICE_JPUSH_MASTER_SECRET:}
+      api-url: ${NOTICE_JPUSH_API_URL:https://api.jpush.cn}
+
+  # 短信服务配置（使用阿里云短信）
+  sms:
+    provider: ${NOTICE_SMS_PROVIDER:default}
+    aliyun:
+      access-key-id: ${NOTICE_SMS_ALIYUN_ACCESS_KEY_ID:}
+      access-key-secret: ${NOTICE_SMS_ALIYUN_ACCESS_KEY_SECRET:}
+      sign-name: ${NOTICE_SMS_ALIYUN_SIGN_NAME:智慧校园}
+      template:
+        verification-code: ${NOTICE_SMS_TEMPLATE_VERIFICATION:SMS_123456789}
+        password-reset: ${NOTICE_SMS_TEMPLATE_PASSWORD_RESET:SMS_123456790}
+        login-notification: ${NOTICE_SMS_TEMPLATE_LOGIN:SMS_123456791}

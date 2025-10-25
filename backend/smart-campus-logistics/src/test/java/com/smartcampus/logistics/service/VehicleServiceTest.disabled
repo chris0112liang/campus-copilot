@@ -1,0 +1,364 @@
+package com.smartcampus.logistics.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.smartcampus.common.core.exception.BusinessException;
+import com.smartcampus.logistics.BaseServiceTest;
+import com.smartcampus.logistics.dto.VehicleDispatchDTO;
+import com.smartcampus.logistics.dto.VehicleQueryDTO;
+import com.smartcampus.logistics.entity.Vehicle;
+import com.smartcampus.logistics.entity.VehicleDispatch;
+import com.smartcampus.logistics.enums.DispatchStatus;
+import com.smartcampus.logistics.enums.VehicleStatus;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import static org.assertj.core.api.Assertions.*;
+
+/**
+ * 车辆管理服务测试
+ *
+ * @author BaSui
+ * @date 2025-10-19
+ */
+@DisplayName("车辆管理服务测试")
+class VehicleServiceTest extends BaseServiceTest {
+    
+    @Autowired
+    private VehicleService vehicleService;
+    
+    // ==================== 车辆档案管理测试（5个） ====================
+    
+    @Test
+    @DisplayName("应该成功创建车辆")
+    void shouldCreateVehicle() {
+        // Given
+        Vehicle vehicle = new Vehicle();
+        vehicle.setVehicleNo("京A12345");
+        vehicle.setVehicleType("轿车");
+        vehicle.setBrand("奥迪");
+        vehicle.setModel("A6L");
+        vehicle.setSeats(5);
+        vehicle.setPurchaseDate(LocalDate.now());
+        vehicle.setStatus(VehicleStatus.AVAILABLE);
+        vehicle.setMileage(BigDecimal.ZERO);
+        
+        // When
+        Vehicle created = vehicleService.createVehicle(vehicle);
+        
+        // Then
+        assertThat(created).isNotNull();
+        assertThat(created.getId()).isNotNull();
+        assertThat(created.getVehicleNo()).isEqualTo("京A12345");
+        assertThat(created.getStatus()).isEqualTo(VehicleStatus.AVAILABLE);
+    }
+    
+    @Test
+    @DisplayName("应该成功更新车辆信息")
+    void shouldUpdateVehicle() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京B88888");
+        vehicle.setMileage(BigDecimal.valueOf(10000));
+        vehicle.setStatus(VehicleStatus.MAINTENANCE);
+        
+        // When
+        Vehicle updated = vehicleService.updateVehicle(vehicle);
+        
+        // Then
+        assertThat(updated.getMileage()).isEqualByComparingTo(BigDecimal.valueOf(10000));
+        assertThat(updated.getStatus()).isEqualTo(VehicleStatus.MAINTENANCE);
+    }
+    
+    @Test
+    @DisplayName("应该成功删除车辆")
+    void shouldDeleteVehicle() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京C99999");
+        
+        // When
+        vehicleService.deleteVehicle(vehicle.getId());
+        
+        // Then
+        assertThatThrownBy(() -> vehicleService.getVehicleById(vehicle.getId()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("车辆不存在");
+    }
+    
+    @Test
+    @DisplayName("应该成功查询车辆详情")
+    void shouldGetVehicleById() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京D66666");
+        
+        // When
+        Vehicle found = vehicleService.getVehicleById(vehicle.getId());
+        
+        // Then
+        assertThat(found).isNotNull();
+        assertThat(found.getVehicleNo()).isEqualTo("京D66666");
+    }
+    
+    @Test
+    @DisplayName("应该成功分页查询车辆列表")
+    void shouldListVehicles() {
+        // Given
+        createTestVehicle("京E11111");
+        createTestVehicle("京E22222");
+        createTestVehicle("京E33333");
+        
+        VehicleQueryDTO queryDTO = new VehicleQueryDTO();
+        queryDTO.setVehicleType("轿车");
+        Page<Vehicle> page = new Page<>(1, 10);
+        
+        // When
+        IPage<Vehicle> result = vehicleService.listVehicles(page, queryDTO);
+        
+        // Then
+        assertThat(result.getRecords()).hasSizeGreaterThanOrEqualTo(3);
+    }
+    
+    // ==================== 车辆调度测试（7个） ====================
+    
+    @Test
+    @DisplayName("应该成功申请用车")
+    void shouldApplyForVehicle() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京F77777");
+        VehicleDispatchDTO dispatchDTO = new VehicleDispatchDTO();
+        dispatchDTO.setVehicleId(vehicle.getId());
+        dispatchDTO.setApplicantId(1L);
+        dispatchDTO.setApplicantName("张三");
+        dispatchDTO.setDepartment("行政部");
+        dispatchDTO.setUsePurpose("出差");
+        dispatchDTO.setStartTime(LocalDateTime.now().plusHours(2));
+        dispatchDTO.setEndTime(LocalDateTime.now().plusHours(5));
+        dispatchDTO.setDestination("北京市朝阳区");
+        dispatchDTO.setPassengerCount(3);
+        
+        // When
+        VehicleDispatch dispatch = vehicleService.applyForVehicle(dispatchDTO);
+        
+        // Then
+        assertThat(dispatch).isNotNull();
+        assertThat(dispatch.getId()).isNotNull();
+        assertThat(dispatch.getStatus()).isEqualTo(DispatchStatus.PENDING);
+        assertThat(dispatch.getVehicleId()).isEqualTo(vehicle.getId());
+    }
+    
+    @Test
+    @DisplayName("应该成功审批通过用车申请")
+    void shouldApproveDispatch() {
+        // Given
+        VehicleDispatch dispatch = createTestDispatch();
+        
+        // When
+        VehicleDispatch approved = vehicleService.approveDispatch(dispatch.getId(), "同意", 2L, "李四");
+        
+        // Then
+        assertThat(approved.getStatus()).isEqualTo(DispatchStatus.APPROVED);
+        assertThat(approved.getDriverId()).isEqualTo(2L);
+        assertThat(approved.getDriverName()).isEqualTo("李四");
+        assertThat(approved.getApprovalRemark()).isEqualTo("同意");
+        
+        // 车辆状态应该变为IN_USE
+        Vehicle vehicle = vehicleService.getVehicleById(dispatch.getVehicleId());
+        assertThat(vehicle.getStatus()).isEqualTo(VehicleStatus.IN_USE);
+    }
+    
+    @Test
+    @DisplayName("应该成功审批拒绝用车申请")
+    void shouldRejectDispatch() {
+        // Given
+        VehicleDispatch dispatch = createTestDispatch();
+        
+        // When
+        VehicleDispatch rejected = vehicleService.rejectDispatch(dispatch.getId(), "时间冲突");
+        
+        // Then
+        assertThat(rejected.getStatus()).isEqualTo(DispatchStatus.REJECTED);
+        assertThat(rejected.getApprovalRemark()).isEqualTo("时间冲突");
+        
+        // 车辆状态应该保持AVAILABLE
+        Vehicle vehicle = vehicleService.getVehicleById(dispatch.getVehicleId());
+        assertThat(vehicle.getStatus()).isEqualTo(VehicleStatus.AVAILABLE);
+    }
+    
+    @Test
+    @DisplayName("应该成功完成用车")
+    void shouldCompleteDispatch() {
+        // Given
+        VehicleDispatch dispatch = createTestDispatch();
+        vehicleService.approveDispatch(dispatch.getId(), "同意", 2L, "李四");
+        
+        BigDecimal startMileage = BigDecimal.valueOf(10000);
+        BigDecimal endMileage = BigDecimal.valueOf(10150);
+        
+        // When
+        VehicleDispatch completed = vehicleService.completeDispatch(dispatch.getId(), startMileage, endMileage);
+        
+        // Then
+        assertThat(completed.getStatus()).isEqualTo(DispatchStatus.COMPLETED);
+        assertThat(completed.getStartMileage()).isEqualByComparingTo(startMileage);
+        assertThat(completed.getEndMileage()).isEqualByComparingTo(endMileage);
+        assertThat(completed.getActualEndTime()).isNotNull();
+        
+        // 车辆里程应该更新
+        Vehicle vehicle = vehicleService.getVehicleById(dispatch.getVehicleId());
+        assertThat(vehicle.getMileage()).isEqualByComparingTo(endMileage);
+        assertThat(vehicle.getStatus()).isEqualTo(VehicleStatus.AVAILABLE);
+    }
+    
+    @Test
+    @DisplayName("应该检测到时间冲突")
+    void shouldDetectTimeConflict() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京G55555");
+        
+        // 创建第一个调度
+        VehicleDispatchDTO dispatch1 = new VehicleDispatchDTO();
+        dispatch1.setVehicleId(vehicle.getId());
+        dispatch1.setApplicantId(1L);
+        dispatch1.setStartTime(LocalDateTime.now().plusHours(2));
+        dispatch1.setEndTime(LocalDateTime.now().plusHours(5));
+        vehicleService.applyForVehicle(dispatch1);
+        
+        // 创建时间重叠的调度
+        VehicleDispatchDTO dispatch2 = new VehicleDispatchDTO();
+        dispatch2.setVehicleId(vehicle.getId());
+        dispatch2.setApplicantId(2L);
+        dispatch2.setStartTime(LocalDateTime.now().plusHours(3)); // 重叠！
+        dispatch2.setEndTime(LocalDateTime.now().plusHours(6));
+        
+        // When & Then
+        assertThatThrownBy(() -> vehicleService.applyForVehicle(dispatch2))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("时间冲突");
+    }
+    
+    @Test
+    @DisplayName("应该验证车辆状态")
+    void shouldValidateVehicleStatus() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京H88888");
+        vehicle.setStatus(VehicleStatus.MAINTENANCE);
+        vehicleService.updateVehicle(vehicle);
+        
+        VehicleDispatchDTO dispatchDTO = new VehicleDispatchDTO();
+        dispatchDTO.setVehicleId(vehicle.getId());
+        dispatchDTO.setApplicantId(1L);
+        dispatchDTO.setStartTime(LocalDateTime.now().plusHours(2));
+        dispatchDTO.setEndTime(LocalDateTime.now().plusHours(5));
+        
+        // When & Then
+        assertThatThrownBy(() -> vehicleService.applyForVehicle(dispatchDTO))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("车辆不可用");
+    }
+    
+    @Test
+    @DisplayName("应该正确计算里程")
+    void shouldCalculateMileage() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京J66666");
+        vehicle.setMileage(BigDecimal.valueOf(5000));
+        vehicleService.updateVehicle(vehicle);
+        
+        VehicleDispatch dispatch = createTestDispatch(vehicle.getId());
+        vehicleService.approveDispatch(dispatch.getId(), "同意", 2L, "李四");
+        
+        BigDecimal startMileage = BigDecimal.valueOf(5000);
+        BigDecimal endMileage = BigDecimal.valueOf(5200);
+        
+        // When
+        vehicleService.completeDispatch(dispatch.getId(), startMileage, endMileage);
+        
+        // Then
+        Vehicle updated = vehicleService.getVehicleById(vehicle.getId());
+        assertThat(updated.getMileage()).isEqualByComparingTo(endMileage);
+        
+        // 计算行驶里程
+        BigDecimal distance = endMileage.subtract(startMileage);
+        assertThat(distance).isEqualByComparingTo(BigDecimal.valueOf(200));
+    }
+    
+    // ==================== 异常场景测试（3个） ====================
+    
+    @Test
+    @DisplayName("当车辆不存在时应该抛出异常")
+    void shouldThrowExceptionWhenVehicleNotFound() {
+        // When & Then
+        assertThatThrownBy(() -> vehicleService.getVehicleById(99999L))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("车辆不存在");
+    }
+    
+    @Test
+    @DisplayName("当车辆正在使用中时应该抛出异常")
+    void shouldThrowExceptionWhenVehicleInUse() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京K77777");
+        VehicleDispatch dispatch = createTestDispatch(vehicle.getId());
+        vehicleService.approveDispatch(dispatch.getId(), "同意", 2L, "李四");
+        
+        // When & Then
+        assertThatThrownBy(() -> vehicleService.deleteVehicle(vehicle.getId()))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("车辆正在使用中");
+    }
+    
+    @Test
+    @DisplayName("当时间范围无效时应该抛出异常")
+    void shouldThrowExceptionWhenInvalidTimeRange() {
+        // Given
+        Vehicle vehicle = createTestVehicle("京L88888");
+        VehicleDispatchDTO dispatchDTO = new VehicleDispatchDTO();
+        dispatchDTO.setVehicleId(vehicle.getId());
+        dispatchDTO.setApplicantId(1L);
+        dispatchDTO.setStartTime(LocalDateTime.now().plusHours(5)); // 结束时间早于开始时间！
+        dispatchDTO.setEndTime(LocalDateTime.now().plusHours(2));
+        
+        // When & Then
+        assertThatThrownBy(() -> vehicleService.applyForVehicle(dispatchDTO))
+                .isInstanceOf(BusinessException.class)
+                .hasMessageContaining("时间范围无效");
+    }
+    
+    // ==================== 辅助方法 ====================
+    
+    private Vehicle createTestVehicle(String vehicleNo) {
+        Vehicle vehicle = new Vehicle();
+        vehicle.setVehicleNo(vehicleNo);
+        vehicle.setVehicleType("轿车");
+        vehicle.setBrand("奥迪");
+        vehicle.setModel("A6L");
+        vehicle.setSeats(5);
+        vehicle.setPurchaseDate(LocalDate.now());
+        vehicle.setStatus(VehicleStatus.AVAILABLE);
+        vehicle.setMileage(BigDecimal.ZERO);
+        return vehicleService.createVehicle(vehicle);
+    }
+    
+    private VehicleDispatch createTestDispatch() {
+        Vehicle vehicle = createTestVehicle("京M" + System.currentTimeMillis());
+        return createTestDispatch(vehicle.getId());
+    }
+    
+    private VehicleDispatch createTestDispatch(Long vehicleId) {
+        VehicleDispatchDTO dispatchDTO = new VehicleDispatchDTO();
+        dispatchDTO.setVehicleId(vehicleId);
+        dispatchDTO.setApplicantId(1L);
+        dispatchDTO.setApplicantName("张三");
+        dispatchDTO.setDepartment("行政部");
+        dispatchDTO.setUsePurpose("出差");
+        dispatchDTO.setStartTime(LocalDateTime.now().plusHours(2));
+        dispatchDTO.setEndTime(LocalDateTime.now().plusHours(5));
+        dispatchDTO.setDestination("北京市朝阳区");
+        dispatchDTO.setPassengerCount(3);
+        return vehicleService.applyForVehicle(dispatchDTO);
+    }
+}

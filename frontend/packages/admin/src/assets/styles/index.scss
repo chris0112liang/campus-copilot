@@ -1,0 +1,623 @@
+/**
+ * 全局样式入口 - 现代化设计系统
+ *
+ * @author BaSui
+ * @date 2025-10-09
+ */
+
+@import './variables.scss';
+@import './element-plus.scss';
+
+// 全局重置和基础样式
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+  min-height: 100vh;
+}
+
+// 美化滚动条
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+
+  &:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+  }
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 5px;
+}
+
+// 页面容器样式
+.page-container {
+  padding: $padding-base;
+  animation: fadeInUp 0.3s ease-out;
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+// 卡片样式增强
+.el-card {
+  border-radius: $border-radius-large !important;
+  border: none !important;
+  box-shadow: $box-shadow-base !important;
+  transition: all $transition-base ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $box-shadow-hover !important;
+  }
+
+  .el-card__header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 20px;
+    background: linear-gradient(135deg, #fafbfc 0%, #ffffff 100%);
+  }
+
+  .el-card__body {
+    padding: $padding-base;
+  }
+}
+
+// 按钮样式增强
+.el-button {
+  border-radius: $border-radius-base !important;
+  font-weight: 500;
+  transition: all $transition-base ease;
+  
+  &--primary {
+    background: $primary-gradient !important;
+    border: none !important;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: $box-shadow-colored !important;
+    }
+  }
+
+  &--success {
+    background: $success-gradient !important;
+    border: none !important;
+  }
+
+  &--warning {
+    background: $warning-gradient !important;
+    border: none !important;
+  }
+
+  &--danger {
+    background: $danger-gradient !important;
+    border: none !important;
+  }
+}
+
+// 表格美化
+.el-table {
+  border-radius: $border-radius-base !important;
+  overflow: hidden;
+
+  .el-table__header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    
+    th {
+      font-weight: 600;
+      color: #344767;
+      border-bottom: 2px solid #e9ecef !important;
+    }
+  }
+
+  .el-table__row {
+    transition: all $transition-fast ease;
+
+    &:hover {
+      background: linear-gradient(135deg, #f8f9ff 0%, #fafaff 100%) !important;
+    }
+  }
+}
+
+// 表单美化
+.el-form {
+  .el-form-item__label {
+    font-weight: 500;
+    color: #344767;
+  }
+
+  .el-input__wrapper {
+    border-radius: $border-radius-base !important;
+    transition: all $transition-fast ease;
+
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    &.is-focus {
+      box-shadow: 0 0 0 3px rgba(94, 114, 228, 0.1) !important;
+    }
+  }
+}
+
+// 标签页美化
+.el-tabs {
+  .el-tabs__item {
+    font-weight: 500;
+    transition: all $transition-fast ease;
+
+    &.is-active {
+      color: $primary-color !important;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      border-radius: $border-radius-base $border-radius-base 0 0;
+    }
+  }
+}
+
+// 分页器美化
+.el-pagination {
+  margin-top: $margin-base;
+  
+  .el-pager li {
+    border-radius: $border-radius-small;
+    transition: all $transition-fast ease;
+
+    &.is-active {
+      background: $primary-gradient !important;
+      color: white !important;
+    }
+  }
+}
+
+// 通知消息美化
+.el-message {
+  border-radius: $border-radius-base !important;
+  box-shadow: $box-shadow-large !important;
+}
+
+.el-notification {
+  border-radius: $border-radius-base !important;
+  box-shadow: $box-shadow-large !important;
+  border: none !important;
+}
+
+// 对话框美化
+.el-dialog {
+  border-radius: $border-radius-large !important;
+  box-shadow: $box-shadow-hover !important;
+
+  .el-dialog__header {
+    background: linear-gradient(135deg, #fafbfc 0%, #ffffff 100%);
+    padding: $padding-base;
+    border-bottom: 1px solid #e9ecef;
+  }
+}
+
+// 下拉框美化
+.el-dropdown-menu {
+  border-radius: $border-radius-base !important;
+  box-shadow: $box-shadow-large !important;
+  border: none !important;
+
+  .el-dropdown-menu__item {
+    transition: all $transition-fast ease;
+
+    &:hover {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      color: $primary-color;
+    }
+  }
+}
+
+// 工具类扩展
+.flex {
+  display: flex;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-gradient {
+  background: $primary-gradient;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+// 间距工具类
+@for $i from 1 through 10 {
+  .mt-#{$i * 5} {
+    margin-top: #{$i * 5}px;
+  }
+  .mb-#{$i * 5} {
+    margin-bottom: #{$i * 5}px;
+  }
+  .ml-#{$i * 5} {
+    margin-left: #{$i * 5}px;
+  }
+  .mr-#{$i * 5} {
+    margin-right: #{$i * 5}px;
+  }
+  .pt-#{$i * 5} {
+    padding-top: #{$i * 5}px;
+  }
+  .pb-#{$i * 5} {
+    padding-bottom: #{$i * 5}px;
+  }
+  .pl-#{$i * 5} {
+    padding-left: #{$i * 5}px;
+  }
+  .pr-#{$i * 5} {
+    padding-right: #{$i * 5}px;
+  }
+}
+
+// 动画类
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+// 毛玻璃效果
+.glass-morphism {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+}
+
+// ============ 高级3D效果和动画 ============
+
+// 3D卡片翻转效果
+.card-3d {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  
+  &-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+  }
+  
+  &:hover .card-3d-inner {
+    transform: rotateY(180deg);
+  }
+  
+  &-front, &-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: $border-radius-large;
+  }
+  
+  &-back {
+    transform: rotateY(180deg);
+    background: $primary-gradient;
+    color: white;
+  }
+}
+
+// 浮动动画元素
+.floating {
+  animation: float 6s ease-in-out infinite;
+  
+  @keyframes float {
+    0%, 100% { 
+      transform: translateY(0) rotate(0deg); 
+    }
+    25% { 
+      transform: translateY(-20px) rotate(-5deg); 
+    }
+    75% { 
+      transform: translateY(20px) rotate(5deg); 
+    }
+  }
+}
+
+// 霓虹灯光效果
+.neon-glow {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: $primary-gradient;
+    border-radius: inherit;
+    filter: blur(20px);
+    opacity: 0;
+    transition: opacity $transition-base;
+    z-index: -1;
+  }
+  
+  &:hover::before {
+    opacity: 0.7;
+    animation: neon-pulse 2s ease-in-out infinite;
+  }
+  
+  @keyframes neon-pulse {
+    0%, 100% { 
+      filter: blur(20px);
+      transform: scale(1);
+    }
+    50% { 
+      filter: blur(30px);
+      transform: scale(1.05);
+    }
+  }
+}
+
+// 粒子背景效果
+.particle-bg {
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -100%;
+    left: -100%;
+    width: 300%;
+    height: 300%;
+    background-image: 
+      radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px),
+      radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+    background-size: 50px 50px, 80px 80px;
+    background-position: 0 0, 40px 60px;
+    animation: particle-drift 20s linear infinite;
+  }
+  
+  @keyframes particle-drift {
+    from { transform: translate(0, 0) rotate(0deg); }
+    to { transform: translate(100px, 100px) rotate(360deg); }
+  }
+}
+
+// 3D倾斜效果
+.tilt-3d {
+  transform-style: preserve-3d;
+  transform: perspective(1000px);
+  transition: transform $transition-base;
+  
+  &:hover {
+    transform: perspective(1000px) rotateX(-10deg) rotateY(10deg) scale(1.05);
+  }
+}
+
+// 波浪动画背景
+.wave-animation {
+  position: relative;
+  overflow: hidden;
+  
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    width: 500%;
+    height: 500%;
+    border-radius: 45%;
+    animation: wave-rotate 20s linear infinite;
+    background: linear-gradient(60deg, rgba(94, 114, 228, 0.1) 30%, rgba(118, 75, 162, 0.1) 70%);
+  }
+  
+  &::before {
+    bottom: -50%;
+    opacity: 0.5;
+  }
+  
+  &::after {
+    bottom: -45%;
+    opacity: 0.3;
+    animation-duration: 25s;
+    animation-direction: reverse;
+  }
+  
+  @keyframes wave-rotate {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to { transform: translateX(-50%) rotate(360deg); }
+  }
+}
+
+// 全息效果
+.holographic {
+  background: linear-gradient(
+    45deg,
+    rgba(255, 0, 255, 0.1),
+    rgba(0, 255, 255, 0.1),
+    rgba(255, 255, 0, 0.1),
+    rgba(255, 0, 255, 0.1)
+  );
+  background-size: 200% 200%;
+  animation: holographic-shift 3s ease infinite;
+  
+  @keyframes holographic-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+}
+
+// 立体按钮效果
+.btn-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all $transition-base;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: inherit;
+    border-radius: inherit;
+    transform: translateZ(-5px);
+    filter: brightness(0.8);
+  }
+  
+  &:hover {
+    transform: translateZ(10px) scale(1.05);
+  }
+  
+  &:active {
+    transform: translateZ(-2px) scale(0.98);
+  }
+}
+
+// 光标跟随效果
+.cursor-glow {
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, rgba(94, 114, 228, 0.3), transparent);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity $transition-fast;
+    transform: translate(-50%, -50%);
+  }
+  
+  &:hover::before {
+    opacity: 1;
+    animation: cursor-follow 0.5s ease;
+  }
+}
+
+// 立体文字阴影
+.text-3d {
+  text-shadow: 
+    0 1px 0 #ccc,
+    0 2px 0 #c9c9c9,
+    0 3px 0 #bbb,
+    0 4px 0 #b9b9b9,
+    0 5px 0 #aaa,
+    0 6px 1px rgba(0,0,0,.1),
+    0 0 5px rgba(0,0,0,.1),
+    0 1px 3px rgba(0,0,0,.3),
+    0 3px 5px rgba(0,0,0,.2),
+    0 5px 10px rgba(0,0,0,.25),
+    0 10px 10px rgba(0,0,0,.2),
+    0 20px 20px rgba(0,0,0,.15);
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+// 矩阵雨效果
+.matrix-rain {
+  position: relative;
+  overflow: hidden;
+  
+  &::before {
+    content: '010110101011010110101011';
+    position: absolute;
+    top: -100%;
+    left: 0;
+    right: 0;
+    color: rgba(0, 255, 0, 0.1);
+    font-family: monospace;
+    font-size: 20px;
+    animation: matrix-fall 10s linear infinite;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  
+  @keyframes matrix-fall {
+    to {
+      top: 100%;
+    }
+  }
+}
+
+// GPU加速优化类
+.gpu-accelerated {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+// 性能优化的复杂动画
+.performant-animation {
+  transform: translateZ(0);
+  will-change: auto;
+  
+  &:hover {
+    will-change: transform;
+  }
+}

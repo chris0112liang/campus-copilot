@@ -1,0 +1,197 @@
+# ====================================================
+# 通用 Docker Compose 配置（可复用）
+# ====================================================
+# 包含服务：
+#   ✅ PostgreSQL（默认 16-alpine）
+#   ✅ Redis（默认 7-alpine）
+#   ✅ RabbitMQ（默认 3.13-management-alpine）
+#   ✅ MongoDB（默认 7-jammy）
+#   ✅ SkyWalking（默认 9.7.0）
+#   ✅ Prometheus（默认 v2.53.0）
+#   ✅ Grafana（默认 11.1.0）
+#   ✅ AlertManager（默认 v0.27.0）
+#
+# 说明：
+# - 不再使用 container_name / 自定义 network/volume name，避免与项目名强绑定
+# - 通过 .env 或环境变量覆盖默认端口/版本/密码（均已提供安全默认值）
+# - 示例变量见 docker/.env.example
+# ====================================================
+
+services:
+  # ============== 核心服务 ==============
+  
+  # PostgreSQL 数据库（推荐）
+  postgres:
+    image: "postgres:${POSTGRES_TAG:-16-alpine}"
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-smart_campus}
+      POSTGRES_USER: ${POSTGRES_USER:-smart_campus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-123456}
+      PGDATA: /var/lib/postgresql/data/pgdata
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-smart_campus}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis 缓存
+  redis:
+    image: "redis:${REDIS_TAG:-7-alpine}"
+    restart: always
+    command: sh -c "redis-server --requirepass ${REDIS_PASSWORD:-123456} --appendonly yes"
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-123456}", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # RabbitMQ 消息队列
+  rabbitmq:
+    image: "rabbitmq:${RABBITMQ_TAG:-3.13-management-alpine}"
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"   # AMQP端口
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672" # 管理界面
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MongoDB（AI聊天记录存储）
+  mongodb:
+    image: "mongo:${MONGO_TAG:-7-jammy}"
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-123456}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-smart_campus_ai}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--username", "${MONGO_INITDB_ROOT_USERNAME:-root}", "--password", "${MONGO_INITDB_ROOT_PASSWORD:-123456}", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============== 监控服务 ==============
+
+  # SkyWalking OAP Server（应用性能监控后端）
+  skywalking-oap:
+    image: "apache/skywalking-oap-server:${SKYWALKING_OAP_TAG:-9.7.0}"
+    restart: always
+    environment:
+      SW_STORAGE: h2  # 开发环境用H2，生产建议用Elasticsearch
+      SW_CORE_REST_PORT: ${SKYWALKING_REST_PORT:-12800}
+      SW_CORE_GRPC_PORT: ${SKYWALKING_GRPC_PORT:-11800}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${SKYWALKING_GRPC_PORT:-11800}:11800"  # gRPC端口（Agent上报）
+      - "${SKYWALKING_REST_PORT:-12800}:12800"  # REST API端口
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:12800/graphql || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # SkyWalking UI（监控界面）
+  skywalking-ui:
+    image: "apache/skywalking-ui:${SKYWALKING_UI_TAG:-9.7.0}"
+    restart: always
+    depends_on:
+      - skywalking-oap
+    environment:
+      SW_OAP_ADDRESS: http://skywalking-oap:12800
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${SKYWALKING_UI_PORT:-8080}:8080"
+
+  # Prometheus（指标采集）
+  prometheus:
+    image: "prom/prometheus:${PROMETHEUS_TAG:-v2.53.0}"
+    restart: always
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=15d'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Grafana（可视化面板）
+  grafana:
+    image: "grafana/grafana:${GRAFANA_TAG:-11.1.0}"
+    restart: always
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_INSTALL_PLUGINS: ''
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+
+  # AlertManager（告警管理）
+  alertmanager:
+    image: "prom/alertmanager:${ALERTMANAGER_TAG:-v0.27.0}"
+    restart: always
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+      - '--web.external-url=http://localhost:9093'
+    ports:
+      - "${ALERTMANAGER_PORT:-9093}:9093"
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml
+      - alertmanager_data:/alertmanager
+
+# ============== 网络配置 ==============
+# 使用默认网络（docker 将自动创建 <project>_default）
+networks:
+  default:
+    driver: bridge
+
+# ============== 数据卷配置 ==============
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+  mongodb_data:
+  mongodb_config:
+  prometheus_data:
+  grafana_data:
+  alertmanager_data:

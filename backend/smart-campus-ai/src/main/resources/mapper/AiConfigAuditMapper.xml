@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.ai.mapper.AiConfigAuditMapper">
+
+    <select id="selectByConfigKey" resultType="com.smartcampus.ai.entity.AiConfigAudit">
+        SELECT *
+        FROM ai_config_audit
+        WHERE config_key = #{configKey}
+        ORDER BY create_time DESC
+        <if test="limit != null">
+            LIMIT #{limit}
+        </if>
+    </select>
+
+</mapper>

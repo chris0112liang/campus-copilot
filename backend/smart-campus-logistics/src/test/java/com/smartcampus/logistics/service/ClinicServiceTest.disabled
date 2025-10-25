@@ -1,0 +1,280 @@
+package com.smartcampus.logistics.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.smartcampus.logistics.BaseServiceTest;
+import com.smartcampus.logistics.dto.ClinicVisitDTO;
+import com.smartcampus.logistics.dto.MedicineDTO;
+import com.smartcampus.logistics.entity.ClinicMedicine;
+import com.smartcampus.logistics.entity.ClinicVisit;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.*;
+
+/**
+ * 医务室管理服务测试
+ *
+ * @author BaSui
+ * @date 2025-10-19
+ */
+@DisplayName("医务室管理服务测试")
+class ClinicServiceTest extends BaseServiceTest {
+    
+    @Autowired
+    private ClinicService clinicService;
+    
+    // ==================== 就诊记录测试（5个） ====================
+    
+    @Test
+    @DisplayName("应该成功登记就诊")
+    void shouldRegisterVisit() {
+        // Given
+        ClinicVisitDTO visitDTO = new ClinicVisitDTO();
+        visitDTO.setPatientId(1L);
+        visitDTO.setPatientName("张三");
+        visitDTO.setPatientType("STUDENT");
+        visitDTO.setSymptoms("头痛、发热");
+        visitDTO.setDiagnosis("普通感冒");
+        visitDTO.setPrescription("[{\"medicine\":\"感冒灵\",\"quantity\":2}]");
+        visitDTO.setDoctorId(100L);
+        visitDTO.setDoctorName("李医生");
+        
+        // When
+        ClinicVisit visit = clinicService.registerVisit(visitDTO);
+        
+        // Then
+        assertThat(visit).isNotNull();
+        assertThat(visit.getId()).isNotNull();
+        assertThat(visit.getPatientName()).isEqualTo("张三");
+        assertThat(visit.getVisitDate()).isNotNull();
+    }
+    
+    @Test
+    @DisplayName("应该成功更新就诊记录")
+    void shouldUpdateVisit() {
+        // Given
+        ClinicVisit visit = createTestVisit();
+        visit.setDiagnosis("严重感冒");
+        visit.setFee(BigDecimal.valueOf(50.00));
+        
+        // When
+        ClinicVisit updated = clinicService.updateVisit(visit);
+        
+        // Then
+        assertThat(updated.getDiagnosis()).isEqualTo("严重感冒");
+        assertThat(updated.getFee()).isEqualByComparingTo(BigDecimal.valueOf(50.00));
+    }
+    
+    @Test
+    @DisplayName("应该成功查询就诊记录")
+    void shouldGetVisitById() {
+        // Given
+        ClinicVisit visit = createTestVisit();
+        
+        // When
+        ClinicVisit found = clinicService.getVisitById(visit.getId());
+        
+        // Then
+        assertThat(found).isNotNull();
+        assertThat(found.getPatientId()).isEqualTo(visit.getPatientId());
+    }
+    
+    @Test
+    @DisplayName("应该成功分页查询就诊记录")
+    void shouldListVisits() {
+        // Given
+        createTestVisit();
+        createTestVisit();
+        com.baomidou.mybatisplus.extension.plugins.pagination.Page<ClinicVisit> page = new com.baomidou.mybatisplus.extension.plugins.pagination.Page<>(1, 10);
+        
+        // When
+        IPage<ClinicVisit> result = clinicService.listVisits(page, new ClinicVisitDTO());
+        
+        // Then
+        assertThat(result.getRecords()).hasSizeGreaterThanOrEqualTo(2);
+    }
+    
+    @Test
+    @DisplayName("应该正确计算医疗费用")
+    void shouldCalculateFee() {
+        // Given
+        ClinicVisit visit = createTestVisit();
+        
+        // When
+        BigDecimal fee = clinicService.calculateFee(visit.getId());
+        
+        // Then
+        assertThat(fee).isGreaterThanOrEqualTo(BigDecimal.ZERO);
+    }
+    
+    // ==================== 药品库存测试（7个） ====================
+    
+    @Test
+    @DisplayName("应该成功新增药品")
+    void shouldCreateMedicine() {
+        // Given
+        MedicineDTO medicineDTO = new MedicineDTO();
+        medicineDTO.setMedicineName("阿莫西林");
+        medicineDTO.setMedicineCode("MED001");
+        medicineDTO.setSpecification("250mg*12粒/盒");
+        medicineDTO.setUnit("盒");
+        medicineDTO.setQuantity(100);
+        medicineDTO.setSafetyStock(20);
+        medicineDTO.setUnitPrice(BigDecimal.valueOf(15.80));
+        medicineDTO.setExpiryDate(LocalDate.now().plusYears(2));
+        medicineDTO.setSupplier("XX制药");
+        
+        // When
+        ClinicMedicine medicine = clinicService.createMedicine(medicineDTO);
+        
+        // Then
+        assertThat(medicine).isNotNull();
+        assertThat(medicine.getId()).isNotNull();
+        assertThat(medicine.getMedicineName()).isEqualTo("阿莫西林");
+    }
+    
+    @Test
+    @DisplayName("应该成功更新药品信息")
+    void shouldUpdateMedicine() {
+        // Given
+        ClinicMedicine medicine = createTestMedicine();
+        MedicineDTO updateDTO = buildUpdateDto(medicine);
+        updateDTO.setQuantity(50);
+        updateDTO.setUnitPrice(BigDecimal.valueOf(20.00));
+        
+        // When
+        ClinicMedicine updated = clinicService.updateMedicine(medicine.getId(), updateDTO);
+        
+        // Then
+        assertThat(updated.getQuantity()).isEqualTo(50);
+        assertThat(updated.getUnitPrice()).isEqualByComparingTo(BigDecimal.valueOf(20.00));
+    }
+    
+    @Test
+    @DisplayName("应该成功查询药品列表")
+    void shouldListMedicines() {
+        // Given
+        createTestMedicine();
+        createTestMedicine();
+        
+        // When
+        List<ClinicMedicine> medicines = clinicService.listMedicines(null);
+        
+        // Then
+        assertThat(medicines).hasSizeGreaterThanOrEqualTo(2);
+    }
+    
+    @Test
+    @DisplayName("应该查询低库存药品")
+    void shouldListLowStockMedicines() {
+        // Given
+        ClinicMedicine medicine = createTestMedicine();
+        MedicineDTO updateDTO = buildUpdateDto(medicine);
+        updateDTO.setQuantity(5); // 低于安全库存
+        clinicService.updateMedicine(medicine.getId(), updateDTO);
+        
+        // When
+        List<ClinicMedicine> lowStock = clinicService.listLowStockMedicines(null);
+        
+        // Then
+        assertThat(lowStock).hasSizeGreaterThanOrEqualTo(1);
+        assertThat(lowStock).allMatch(m -> m.getQuantity() <= m.getSafetyStock());
+    }
+    
+    @Test
+    @DisplayName("应该查询即将过期药品")
+    void shouldListExpiringMedicines() {
+        // Given
+        ClinicMedicine medicine = createTestMedicine();
+        MedicineDTO updateDTO = buildUpdateDto(medicine);
+        updateDTO.setExpiryDate(LocalDate.now().plusDays(20)); // 30天内过期
+        clinicService.updateMedicine(medicine.getId(), updateDTO);
+        
+        // When
+        List<ClinicMedicine> expiring = clinicService.listExpiringMedicines(30);
+        
+        // Then
+        assertThat(expiring).hasSizeGreaterThanOrEqualTo(1);
+        assertThat(expiring).allMatch(m -> 
+            m.getExpiryDate().isBefore(LocalDate.now().plusDays(30))
+        );
+    }
+    
+    @Test
+    @DisplayName("应该正确扣减库存")
+    void shouldDeductStock() {
+        // Given
+        ClinicMedicine medicine = createTestMedicine();
+        Integer originalQuantity = medicine.getQuantity();
+        Integer deductQuantity = 10;
+        
+        // When
+        ClinicMedicine deducted = clinicService.deductStock(medicine.getId(), deductQuantity);
+        
+        // Then
+        assertThat(deducted.getQuantity()).isEqualTo(originalQuantity - deductQuantity);
+    }
+    
+    @Test
+    @DisplayName("应该正确补充库存")
+    void shouldReplenishStock() {
+        // Given
+        ClinicMedicine medicine = createTestMedicine();
+        Integer originalQuantity = medicine.getQuantity();
+        Integer replenishQuantity = 50;
+        
+        // When
+        ClinicMedicine replenished = clinicService.replenishStock(medicine.getId(), replenishQuantity);
+        
+        // Then
+        assertThat(replenished.getQuantity()).isEqualTo(originalQuantity + replenishQuantity);
+    }
+    
+    // ==================== 辅助方法 ====================
+    
+    private ClinicVisit createTestVisit() {
+        ClinicVisitDTO visitDTO = new ClinicVisitDTO();
+        visitDTO.setPatientId(1L);
+        visitDTO.setPatientName("测试患者");
+        visitDTO.setPatientType("STUDENT");
+        visitDTO.setSymptoms("发热");
+        visitDTO.setDiagnosis("普通感冒");
+        visitDTO.setPrescription("[]");
+        visitDTO.setDoctorId(100L);
+        visitDTO.setDoctorName("医生");
+        return clinicService.registerVisit(visitDTO);
+    }
+    
+    private ClinicMedicine createTestMedicine() {
+        MedicineDTO medicineDTO = new MedicineDTO();
+        medicineDTO.setMedicineName("测试药品" + System.currentTimeMillis());
+        medicineDTO.setMedicineCode("MED" + System.currentTimeMillis());
+        medicineDTO.setSpecification("10mg*10粒/盒");
+        medicineDTO.setUnit("盒");
+        medicineDTO.setQuantity(100);
+        medicineDTO.setSafetyStock(20);
+        medicineDTO.setUnitPrice(BigDecimal.valueOf(10.00));
+        medicineDTO.setExpiryDate(LocalDate.now().plusYears(2));
+        medicineDTO.setSupplier("XX制药");
+        return clinicService.createMedicine(medicineDTO);
+    }
+
+    private MedicineDTO buildUpdateDto(ClinicMedicine medicine) {
+        MedicineDTO dto = new MedicineDTO();
+        dto.setMedicineName(medicine.getMedicineName());
+        dto.setMedicineCode(medicine.getMedicineCode());
+        dto.setSpecification(medicine.getSpecification());
+        dto.setUnit(medicine.getUnit());
+        dto.setQuantity(medicine.getQuantity());
+        dto.setSafetyStock(medicine.getSafetyStock());
+        dto.setUnitPrice(medicine.getUnitPrice());
+        dto.setExpiryDate(medicine.getExpiryDate());
+        dto.setSupplier(medicine.getSupplier());
+        return dto;
+    }
+}

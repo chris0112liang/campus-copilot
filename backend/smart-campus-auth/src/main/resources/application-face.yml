@@ -1,0 +1,22 @@
+# 人脸识别配置示例
+auth:
+  face:
+    # 是否启用人脸识别（默认启用）
+    enabled: true
+    # 相似度阈值（0.0-1.0，默认0.8）
+    similarity-threshold: 0.8
+    
+    # SDK配置（可选，Mock模式下不需要）
+    # 阿里云人脸识别
+    aliyun:
+      enabled: false
+      access-key-id: ${ALIYUN_ACCESS_KEY_ID}
+      access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET}
+      endpoint: facebody.cn-shanghai.aliyuncs.com
+    
+    # 腾讯云人脸识别
+    tencent:
+      enabled: false
+      secret-id: ${TENCENT_SECRET_ID}
+      secret-key: ${TENCENT_SECRET_KEY}
+      region: ap-guangzhou

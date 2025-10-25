@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: smart-campus-common-core-test
+
+  # 允许Bean覆盖（测试环境需要Mock Bean覆盖真实Bean）
+  main:
+    allow-bean-definition-overriding: true
+    allow-circular-references: true
+
+  # H2内存数据库配置（测试用）
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    hikari:
+      connection-timeout: 30000
+      maximum-pool-size: 10
+      minimum-idle: 5
+
+  # Redis配置（测试用Mock）
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 3000ms
+
+  # 事务管理
+  transaction:
+    default-timeout: 30
+    rollback-on-commit-failure: true
+
+# MyBatis-Plus配置
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.smartcampus.common.model.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    cache-enabled: false
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 日志配置
+logging:
+  level:
+    root: WARN
+    com.smartcampus: DEBUG
+    org.springframework.web: INFO
+    org.mybatis: DEBUG
+    com.smartcampus.common.persistence.mapper: DEBUG
+
+# 测试环境标识
+test:
+  mode: true

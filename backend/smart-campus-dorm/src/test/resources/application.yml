@@ -1,0 +1,49 @@
+# 测试配置 - 宿舍管理模块
+# 艹！专门为Controller测试准备的配置，轻量级，快速启动
+# @author BaSui
+# @date 2025-10-11
+
+spring:
+  # 测试环境配置
+  profiles:
+    active: test
+
+  # 数据源配置（使用H2内存数据库，避免依赖真实数据库）
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+    username: sa
+    password:
+
+  # JPA配置（虽然用MyBatis-Plus，但Spring Boot会尝试加载）
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: none
+
+  # SQL初始化配置（禁用自动执行SQL脚本）
+  sql:
+    init:
+      mode: never
+
+# MyBatis-Plus配置
+mybatis-plus:
+  # 不指定mapper-locations，避免找不到XML文件报错
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl  # 关闭SQL日志
+  global-config:
+    banner: false  # 关闭Banner
+
+# 日志配置
+logging:
+  level:
+    root: WARN
+    com.smartcampus: INFO
+    org.springframework.web: WARN
+    org.springframework.boot: WARN
+
+# 关闭不需要的自动配置
+spring.autoconfigure.exclude:
+  - org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+  - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+  - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.system.mapper.PermissionDelegationMapper">
+
+    <!-- 查询用户作为委派人的委派记录 -->
+    <select id="selectByDelegatorId" resultType="com.smartcampus.system.entity.PermissionDelegation">
+        SELECT *
+        FROM sys_permission_delegation
+        WHERE delegator_id = #{delegatorId}
+          AND deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询用户作为受委派人的委派记录 -->
+    <select id="selectByDelegateeId" resultType="com.smartcampus.system.entity.PermissionDelegation">
+        SELECT *
+        FROM sys_permission_delegation
+        WHERE delegatee_id = #{delegateeId}
+          AND deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询用户当前生效的委派 -->
+    <select id="selectActiveDelegations" resultType="com.smartcampus.system.entity.PermissionDelegation">
+        SELECT *
+        FROM sys_permission_delegation
+        WHERE delegatee_id = #{delegateeId}
+          AND status = 'ACTIVE'
+          AND start_time &lt;= NOW()
+          AND end_time &gt;= NOW()
+          AND deleted = 0
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>

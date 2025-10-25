@@ -1,0 +1,47 @@
+# Feedback模块测试配置 - 禁用Redis等外部依赖
+# @author BaSui
+# @date 2025-10-23
+
+spring:
+  # 使用H2内存数据库
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:test_feedback;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password:
+  
+  # JPA配置
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: false
+  
+  # 禁用Redis（让Redisson自动跳过）
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+# Redisson配置 - 禁用（测试环境）
+redisson:
+  enabled: false
+
+# MyBatis-Plus配置
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# 日志级别（减少测试输出）
+logging:
+  level:
+    root: WARN
+    com.smartcampus.feedback: INFO

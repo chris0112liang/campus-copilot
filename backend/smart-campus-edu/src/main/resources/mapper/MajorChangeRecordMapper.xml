@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.edu.mapper.MajorChangeRecordMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.smartcampus.edu.entity.MajorChangeRecord">
+        <id column="id" property="id"/>
+        <result column="student_id" property="studentId"/>
+        <result column="student_no" property="studentNo"/>
+        <result column="old_major_id" property="oldMajorId"/>
+        <result column="old_major_name" property="oldMajorName"/>
+        <result column="new_major_id" property="newMajorId"/>
+        <result column="new_major_name" property="newMajorName"/>
+        <result column="reason" property="reason"/>
+        <result column="attachment_url" property="attachmentUrl"/>
+        <result column="approval_status" property="approvalStatus"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approval_comment" property="approvalComment"/>
+        <result column="approval_time" property="approvalTime"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="operator_name" property="operatorName"/>
+        <result column="apply_time" property="applyTime"/>
+        <result column="effective_time" property="effectiveTime"/>
+        <result column="credit_transfer_rule" property="creditTransferRule"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 根据学生ID查询转专业记录 -->
+    <select id="findByStudentId" resultMap="BaseResultMap">
+        SELECT * FROM major_change_record
+        WHERE student_id = #{studentId}
+          AND deleted = 0
+        ORDER BY apply_time DESC
+    </select>
+
+    <!-- 统计学生待审批的转专业记录数量 -->
+    <select id="countPendingByStudentId" resultType="int">
+        SELECT COUNT(*)
+        FROM major_change_record
+        WHERE student_id = #{studentId}
+          AND approval_status = 0
+          AND deleted = 0
+    </select>
+
+    <!-- 查询待审批记录列表 -->
+    <select id="findPendingApprovals" resultMap="BaseResultMap">
+        SELECT * FROM major_change_record
+        WHERE approval_status = 0
+          AND deleted = 0
+        ORDER BY apply_time ASC
+    </select>
+
+</mapper>

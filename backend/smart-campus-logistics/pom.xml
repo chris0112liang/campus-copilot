@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.smartcampus</groupId>
+        <artifactId>smart-campus-parent</artifactId>
+        <version>1.0.0</version>
+    </parent>
+
+    <artifactId>smart-campus-logistics</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Smart Campus Logistics</name>
+    <description>智慧后勤模块 - 提供车辆管理、会议室预约、食堂管理、快递管理、医务室管理、绿化保洁功能</description>
+
+    <dependencies>
+        <!-- 依赖公共模块 -->
+           <dependency>
+         <groupId>com.smartcampus</groupId>
+         <artifactId>smart-campus-common-api</artifactId>
+         <version>${project.version}</version>
+     </dependency>
+
+        <!-- 依赖系统模块（需要User实体） -->
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-system</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- 依赖宿舍模块（复用报修功能） - 暂时注释 -->
+        <!--
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-dorm</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        -->
+
+        <!-- 依赖工作流模块（车辆申请审批、会议室审批） - 暂时注释 -->
+        <!--
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-workflow</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        -->
+
+        <!-- 依赖通知模块 -->
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-notice</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <!-- Knife4j API 文档 -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+        </dependency>
+
+        <!-- Lombok -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Spring Boot Test -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Spring Security Test -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- H2 Database for Testing -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+    
+        <!-- Common Test Infrastructure -->
+        <dependency>
+            <groupId>com.smartcampus</groupId>
+            <artifactId>smart-campus-common-core</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

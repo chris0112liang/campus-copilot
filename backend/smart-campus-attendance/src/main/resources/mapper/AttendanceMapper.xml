@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.attendance.mapper.AttendanceMapper">
+
+    <!-- 通用结果映射 -->
+    <resultMap id="BaseResultMap" type="com.smartcampus.attendance.entity.Attendance">
+        <id column="id" property="id"/>
+        <result column="course_id" property="courseId"/>
+        <result column="student_id" property="studentId"/>
+        <result column="student_name" property="studentName"/>
+        <result column="teacher_id" property="teacherId"/>
+        <result column="schedule_id" property="scheduleId"/>
+        <result column="attendance_date" property="attendanceDate"/>
+        <result column="attendance_status" property="attendanceStatus"/>
+        <result column="check_in_method" property="checkInMethod"/>
+        <result column="check_in_time" property="checkInTime"/>
+        <result column="check_in_location" property="checkInLocation"/>
+        <result column="sign_code" property="signCode"/>
+        <result column="leave_request_id" property="leaveRequestId"/>
+        <result column="late_minutes" property="lateMinutes"/>
+        <result column="is_warned" property="isWarned"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <!-- 基础字段列表 -->
+    <sql id="Base_Column_List">
+        id, course_id, student_id, student_name, teacher_id, schedule_id,
+        attendance_date, attendance_status, check_in_method, check_in_time,
+        check_in_location, sign_code, leave_request_id, late_minutes, is_warned,
+        remark, create_time, update_time, deleted
+    </sql>
+
+</mapper>

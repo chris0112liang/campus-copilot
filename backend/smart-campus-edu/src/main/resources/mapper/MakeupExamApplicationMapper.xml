@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.edu.mapper.MakeupExamApplicationMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="BaseResultMap" type="com.smartcampus.edu.entity.MakeupExamApplication">
+        <id column="id" property="id"/>
+        <result column="student_id" property="studentId"/>
+        <result column="student_no" property="studentNo"/>
+        <result column="course_id" property="courseId"/>
+        <result column="exam_id" property="examId"/>
+        <result column="original_score" property="originalScore"/>
+        <result column="exam_type" property="examType"/>
+        <result column="reason" property="reason"/>
+        <result column="attachment_url" property="attachmentUrl"/>
+        <result column="approval_status" property="approvalStatus"/>
+        <result column="approver_id" property="approverId"/>
+        <result column="approver_name" property="approverName"/>
+        <result column="approval_time" property="approvalTime"/>
+        <result column="approval_comment" property="approvalComment"/>
+        <result column="makeup_score" property="makeupScore"/>
+        <result column="final_score" property="finalScore"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <!-- 统计学生在某次考试的补考/缓考申请数量 -->
+    <select id="countByStudentAndExam" resultType="int">
+        SELECT COUNT(*)
+        FROM makeup_exam_application
+        WHERE student_id = #{studentId}
+          AND exam_id = #{examId}
+          AND exam_type = #{examType}
+    </select>
+
+    <!-- 查询学生的所有申请记录 -->
+    <select id="findByStudentId" resultMap="BaseResultMap">
+        SELECT *
+        FROM makeup_exam_application
+        WHERE student_id = #{studentId}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 查询学生的指定类型申请记录 -->
+    <select id="findByStudentIdAndType" resultMap="BaseResultMap">
+        SELECT *
+        FROM makeup_exam_application
+        WHERE student_id = #{studentId}
+          AND exam_type = #{examType}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 按审批状态查询 -->
+    <select id="findByApprovalStatus" resultMap="BaseResultMap">
+        SELECT *
+        FROM makeup_exam_application
+        WHERE approval_status = #{approvalStatus}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 查询课程的补考/缓考记录 -->
+    <select id="findByCourseId" resultMap="BaseResultMap">
+        SELECT *
+        FROM makeup_exam_application
+        WHERE course_id = #{courseId}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 查询课程某次考试的补考/缓考记录 -->
+    <select id="findByCourseAndExam" resultMap="BaseResultMap">
+        SELECT *
+        FROM makeup_exam_application
+        WHERE course_id = #{courseId}
+          AND exam_id = #{examId}
+          AND exam_type = #{examType}
+        ORDER BY created_time DESC
+    </select>
+
+    <!-- 查询所有申请记录 -->
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT *
+        FROM makeup_exam_application
+        ORDER BY created_time DESC
+    </select>
+
+</mapper>

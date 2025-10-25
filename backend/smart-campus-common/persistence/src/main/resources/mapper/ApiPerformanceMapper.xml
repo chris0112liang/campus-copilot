@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartcampus.common.persistence.mapper.ApiPerformanceMapper">
+
+    <resultMap id="BaseResultMap" type="com.smartcampus.common.model.entity.monitor.ApiPerformance">
+        <id property="id" column="id"/>
+        <result property="traceId" column="trace_id"/>
+        <result property="apiUri" column="api_uri"/>
+        <result property="httpMethod" column="http_method"/>
+        <result property="controllerMethod" column="controller_method"/>
+        <result property="requestParams" column="request_params"/>
+        <result property="executionTime" column="execution_time"/>
+        <result property="responseTime" column="response_time"/>
+        <result property="responseSize" column="response_size"/>
+        <result property="statusCode" column="status_code"/>
+        <result property="success" column="success"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="ipAddress" column="ip_address"/>
+        <result property="userId" column="user_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="findByTraceId" resultMap="BaseResultMap">
+        SELECT * FROM sys_api_performance
+        WHERE trace_id = #{traceId}
+        ORDER BY create_time ASC
+    </select>
+
+    <select id="findByUri" resultMap="BaseResultMap">
+        SELECT * FROM sys_api_performance
+        WHERE api_uri = #{apiUri}
+        ORDER BY create_time DESC
+        LIMIT 100
+    </select>
+
+    <select id="findSlowApis" resultMap="BaseResultMap">
+        SELECT * FROM sys_api_performance
+        WHERE execution_time > #{threshold}
+        ORDER BY execution_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findRecent" resultMap="BaseResultMap">
+        SELECT * FROM sys_api_performance
+        ORDER BY create_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="findByTimeRange" resultMap="BaseResultMap">
+        SELECT * FROM sys_api_performance
+        WHERE create_time BETWEEN #{startTime} AND #{endTime}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="getAverageExecutionTime" resultType="java.lang.Integer">
+        SELECT AVG(execution_time) FROM sys_api_performance
+        WHERE api_uri = #{apiUri}
+    </select>
+
+    <select id="getMaxExecutionTime" resultType="java.lang.Integer">
+        SELECT MAX(execution_time) FROM sys_api_performance
+        WHERE api_uri = #{apiUri}
+    </select>
+
+    <select id="getMinExecutionTime" resultType="java.lang.Integer">
+        SELECT MIN(execution_time) FROM sys_api_performance
+        WHERE api_uri = #{apiUri}
+    </select>
+
+    <select id="countByUri" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM sys_api_performance
+        WHERE api_uri = #{apiUri}
+    </select>
+
+    <select id="countFailuresByUri" resultType="java.lang.Long">
+        SELECT COUNT(*) FROM sys_api_performance
+        WHERE api_uri = #{apiUri}
+          AND success = FALSE
+    </select>
+
+</mapper>
