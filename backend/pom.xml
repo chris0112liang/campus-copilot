@@ -602,6 +602,8 @@
                             <arg>-Xlint:deprecation</arg>
                             <!-- Suppress noisy 'no processor claimed any of these annotations' warnings -->
                             <arg>-Xlint:-processing</arg>
+                            <!-- Suppress serialVersionUID warnings for DTOs/VOs -->
+                            <arg>-Xlint:-serial</arg>
                         </compilerArgs>
                         <showWarnings>true</showWarnings>
                         <!-- 注解处理器配置（Lombok + MapStruct） -->
