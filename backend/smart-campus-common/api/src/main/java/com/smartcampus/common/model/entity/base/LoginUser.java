@@ -15,7 +15,6 @@ import java.util.Set;
  * @description Spring Security用户详情实现
  */
 @Data
-@SuppressWarnings("serial")
 public class LoginUser implements UserDetails {
 
     private static final long serialVersionUID = 1L;

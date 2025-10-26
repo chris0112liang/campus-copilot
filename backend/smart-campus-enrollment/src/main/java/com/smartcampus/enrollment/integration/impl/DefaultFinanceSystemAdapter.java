@@ -5,7 +5,7 @@ import com.smartcampus.finance.service.StudentFeeService;
 import com.smartcampus.finance.vo.StudentFeeVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -25,7 +25,7 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnMissingBean(FinanceSystemAdapter.class)
+@ConditionalOnProperty(name = "enrollment.integration.finance.use-real", havingValue = "false", matchIfMissing = true)
 public class DefaultFinanceSystemAdapter implements FinanceSystemAdapter {
 
     private final StudentFeeService studentFeeService;

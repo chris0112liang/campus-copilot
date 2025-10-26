@@ -8,6 +8,7 @@ import com.smartcampus.edu.enums.SupplementStatus;
 import com.smartcampus.edu.enums.SupplementType;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -19,7 +20,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("enrollment_supplement_record")
-public class EnrollmentSupplementRecord {
+public class EnrollmentSupplementRecord implements Serializable {
 
     private static final long serialVersionUID = 1L;
 

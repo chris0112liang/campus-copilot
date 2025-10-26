@@ -19,8 +19,8 @@ public class AiConfig {
     /**
      * RestTemplate Bean用于调用外部AI服务API
      */
-    @Bean
-    public RestTemplate restTemplate() {
+    @Bean("aiRestTemplate")
+    public RestTemplate aiRestTemplate() {
         RestTemplate restTemplate = new RestTemplate();
 
         // 可以在这里配置超时时间、拦截器等

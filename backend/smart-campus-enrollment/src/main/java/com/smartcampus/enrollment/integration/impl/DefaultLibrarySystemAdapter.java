@@ -5,7 +5,7 @@ import com.smartcampus.library.service.BorrowService;
 import com.smartcampus.library.vo.BorrowRecordVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
@@ -25,7 +25,7 @@ import java.util.List;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnMissingBean(LibrarySystemAdapter.class)
+@ConditionalOnProperty(name = "enrollment.integration.library.use-real", havingValue = "false", matchIfMissing = true)
 public class DefaultLibrarySystemAdapter implements LibrarySystemAdapter {
 
     private final BorrowService borrowService;

@@ -7,6 +7,7 @@ import com.smartcampus.edu.enums.EquipmentStatus;
 import com.smartcampus.edu.enums.EquipmentType;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -19,7 +20,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("classroom_equipment")
-public class ClassroomEquipment {
+public class ClassroomEquipment implements Serializable {
 
     private static final long serialVersionUID = 1L;
     

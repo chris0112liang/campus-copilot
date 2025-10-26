@@ -26,7 +26,7 @@ spring:
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 优化：禁用SQL日志  # 优化：禁用SQL日志
     # H2数据库主键回填配置（关键！）
     use-generated-keys: true
   global-config:

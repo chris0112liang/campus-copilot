@@ -33,7 +33,7 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
     cache-enabled: false
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 优化：禁用SQL日志输出
   global-config:
     db-config:
       id-type: ASSIGN_ID
@@ -43,8 +43,8 @@ mybatis-plus:
 
 logging:
   level:
-    com.smartcampus.library: DEBUG
-    org.springframework.jdbc: DEBUG
+    com.smartcampus.library: INFO  # 优化：DEBUG→INFO
+    org.springframework.jdbc: WARN  # 优化：DEBUG→WARN
     
 # 测试环境配置
 test:

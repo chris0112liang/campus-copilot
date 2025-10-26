@@ -498,7 +498,7 @@ public class AnomalyDetectionServiceImpl implements AnomalyDetectionService {
         alertWrapper.eq(AnomalyAlert::getCardId, cardId)
                    .ge(AnomalyAlert::getOccurTime, last30Days);
         long alertCount = anomalyAlertMapper.selectCount(alertWrapper);
-        score += Math.min(alertCount * 10, 40); // 每次异常10分，最高40分
+        score += (int) Math.min(alertCount * 10, 40); // 每次异常10分，最高40分
 
         // 2. 查询最近30天的交易频率（权重30%）
         LambdaQueryWrapper<CardTransaction> transactionWrapper = Wrappers.lambdaQuery();

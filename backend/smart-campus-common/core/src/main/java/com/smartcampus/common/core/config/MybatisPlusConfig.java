@@ -2,7 +2,6 @@ package com.smartcampus.common.core.config;
 
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.baomidou.mybatisplus.extension.plugins.inner.OptimisticLockerInnerInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.smartcampus.common.core.interceptor.CustomDataPermissionInterceptor;
@@ -46,11 +45,4 @@ public class MybatisPlusConfig {
         return interceptor;
     }
 
-    /**
-     * 全局元对象处理器，用于自动填充 createTime/updateTime/deleted 字段
-     */
-    @Bean
-    public MetaObjectHandler mybatisMetaObjectHandler() {
-        return new MybatisMetaObjectHandler();
-    }
 }

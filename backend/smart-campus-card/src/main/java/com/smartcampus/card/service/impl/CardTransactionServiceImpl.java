@@ -104,6 +104,7 @@ public class CardTransactionServiceImpl extends ServiceImpl<CardTransactionMappe
 
         CardTransaction transaction = new CardTransaction();
         BeanUtils.copyProperties(consumeDTO, transaction);
+        transaction.setCardId(card.getId());  // 确保cardId被正确设置
         transaction.setTransactionNo(generateTransactionNo());
         transaction.setTransactionType("CONSUME");
         transaction.setStatus("SUCCESS");

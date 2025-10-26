@@ -53,6 +53,7 @@ class GatewayE2ETest {
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15-alpine");
 
     @Container
+    @SuppressWarnings("resource") // Testcontainers框架自动管理容器生命周期，无需手动关闭
     static GenericContainer<?> redis = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
 
     @DynamicPropertySource

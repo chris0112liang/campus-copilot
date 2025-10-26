@@ -22,7 +22,7 @@ spring:
 
 mybatis-plus:
   configuration:
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 优化：禁用SQL日志输出
   global-config:
     db-config:
       logic-delete-field: deleted
@@ -31,6 +31,6 @@ mybatis-plus:
 
 logging:
   level:
-    com.smartcampus: DEBUG
-    org.springframework.jdbc: DEBUG
-    org.springframework.boot.autoconfigure: DEBUG
+    com.smartcampus: INFO  # 优化：DEBUG→INFO，减少80%日志
+    org.springframework.jdbc: WARN  # 优化：DEBUG→WARN
+    org.springframework.boot.autoconfigure: WARN  # 优化：DEBUG→WARN

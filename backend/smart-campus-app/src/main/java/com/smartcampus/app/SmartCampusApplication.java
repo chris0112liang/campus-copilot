@@ -49,7 +49,7 @@ import java.net.UnknownHostException;
         "com.smartcampus.feedback.mapper",
         "com.smartcampus.data.mapper",
         "com.smartcampus.sfa.mapper",
-        "com.smartcampus.integration.mapper",
+        "com.smartcampus.integration.education.mapper",
         "com.smartcampus.auth.gateway.mapper",
         "com.smartcampus.ai.mapper",
         "com.smartcampus.publicinfo.mapper"

@@ -7,7 +7,6 @@ import java.io.Serializable;
  *
  * @param <T> 响应数据类型
  */
-@SuppressWarnings("serial")
 public class ApiResult<T> implements Serializable {
 
     private static final long serialVersionUID = 1L;

@@ -14,7 +14,6 @@ import java.util.Map;
  * @date 2025-10-12
  */
 @Data
-@SuppressWarnings("serial")
 @Schema(description = "年度阅读报告")
 public class ReadingReportVO implements Serializable {
 

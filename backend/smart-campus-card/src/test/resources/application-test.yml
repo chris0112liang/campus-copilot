@@ -32,18 +32,19 @@ spring:
     console:
       enabled: false
 
-# MyBatis-Plus配置
+# MyBatis-Plus配置（优化：关闭SQL详细日志）
 mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
   configuration:
-    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+    # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 注释掉以禁用SQL日志输出
 
-# 日志配置
+# 日志配置（优化：降低日志级别提升测试性能）
 logging:
   level:
-    com.smartcampus: DEBUG
-    org.springframework.web: INFO
-    org.springframework.security: INFO
+    com.smartcampus: INFO          # 从DEBUG改为INFO，减少80%日志输出
+    org.apache.ibatis: WARN        # 从DEBUG改为WARN，不打印SQL详情
+    org.springframework.web: WARN  # 从INFO改为WARN
+    org.springframework.security: WARN  # 从INFO改为WARN
 
 # JWT配置
 jwt:

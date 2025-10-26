@@ -7,7 +7,7 @@ import com.smartcampus.edu.vo.StudentCreditsVO;
 import com.smartcampus.enrollment.integration.EducationSystemAdapter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -26,7 +26,7 @@ import java.math.BigDecimal;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnMissingBean(EducationSystemAdapter.class)
+@ConditionalOnProperty(name = "enrollment.integration.education.use-real", havingValue = "false", matchIfMissing = true)
 public class DefaultEducationSystemAdapter implements EducationSystemAdapter {
 
     private final StudentCreditsCalculationService creditsService;

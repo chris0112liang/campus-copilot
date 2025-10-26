@@ -14,7 +14,6 @@ import java.util.Map;
  * @date 2025-10-12
  */
 @Data
-@SuppressWarnings("serial")
 @Schema(description = "座位图信息")
 public class SeatMapVO implements Serializable {
 

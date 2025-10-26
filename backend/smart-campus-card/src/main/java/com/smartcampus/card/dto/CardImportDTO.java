@@ -7,26 +7,23 @@ import java.math.BigDecimal;
 
 /**
  * 一卡通批量导入DTO
- *
- * @author BaSui
- * @date 2025-10-15
  */
 @Data
-
 public class CardImportDTO {
 
-    @ExcelProperty("学号")
+    // 测试Excel列顺序：0-卡号，1-持卡人姓名，2-持卡人类型，3-学号/工号
+    @ExcelProperty(index = 3)
     private String studentNo;
 
-    @ExcelProperty("姓名")
+    @ExcelProperty(index = 1)
     private String studentName;
 
-    @ExcelProperty("卡号")
+    @ExcelProperty(index = 0)
     private String cardNo;
 
-    @ExcelProperty("初始余额")
+    @ExcelProperty(index = 4)
     private BigDecimal initialBalance;
 
-    @ExcelProperty("卡片类型")
+    @ExcelProperty(index = 2)
     private String cardType;
 }

@@ -17,7 +17,6 @@ import java.util.List;
  * @description Phase 1: 选课冲突检测增强 - 冲突检测结果封装
  */
 @Data
-@SuppressWarnings("serial")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

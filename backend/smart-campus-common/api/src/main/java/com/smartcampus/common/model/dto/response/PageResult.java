@@ -17,7 +17,6 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@SuppressWarnings("serial")
 public class PageResult<T> implements Serializable {
 
     private static final long serialVersionUID = 1L;

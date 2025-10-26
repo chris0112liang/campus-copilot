@@ -7,6 +7,7 @@ import com.smartcampus.edu.enums.AdjustmentStatus;
 import com.smartcampus.edu.enums.AdjustmentType;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -18,7 +19,7 @@ import java.time.LocalDateTime;
  */
 @Data
 @TableName("course_adjustment_record")
-public class CourseAdjustmentRecord {
+public class CourseAdjustmentRecord implements Serializable {
 
     private static final long serialVersionUID = 1L;
     

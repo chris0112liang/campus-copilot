@@ -23,7 +23,7 @@ import jakarta.annotation.PostConstruct;
  * @date 2025-10-18
  */
 @Slf4j
-@Configuration
+@Configuration("monitoringPrometheusConfig")
 public class PrometheusConfig {
 
     @PostConstruct
@@ -41,8 +41,8 @@ public class PrometheusConfig {
      * 
      * @return MeterRegistry定制器
      */
-    @Bean
-    public MeterRegistryCustomizer<MeterRegistry> metricsCommonTags() {
+    @Bean("prometheusMetricsCommonTags")
+    public MeterRegistryCustomizer<MeterRegistry> prometheusMetricsCommonTags() {
         return registry -> registry.config().commonTags(
             "application", "smart-campus"
         );

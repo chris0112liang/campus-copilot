@@ -106,20 +106,27 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements Ca
             throw new BusinessException("该用户已有卡片");
         }
 
+        List<Card> existing = cardMapper.selectList(new LambdaQueryWrapper<>());
+        log.debug("issueCard existingRecords={}", existing.size());
+
         Card card = new Card();
         BeanUtils.copyProperties(createDTO, card);
         card.setUserId(createDTO.getStudentId()); // 使用studentId作为userId
         card.setCardNumber(generateCardNumber());
         card.setStatus("NORMAL");
-        card.setBalance(BigDecimal.ZERO);
-        card.setPassword("123456"); // 默认密码
+        card.setBalance(createDTO.getBalance() != null ? createDTO.getBalance() : BigDecimal.ZERO);
+        if (!StringUtils.hasText(card.getPassword())) {
+            card.setPassword("123456");
+        }
         card.setCreateTime(LocalDateTime.now());
         card.setUpdateTime(LocalDateTime.now());
+        card.setDeleted(0);
         if (card.getId() == null) {
             card.setId(IdWorker.getId());
         }
-
         cardMapper.insert(card);
+        List<Card> afterInsert = cardMapper.selectList(new LambdaQueryWrapper<>());
+        log.debug("issueCard afterInsertRecords={}", afterInsert.size());
         log.info("发卡成功: cardNumber={}, userId={}", card.getCardNumber(), card.getUserId());
         return card.getId();
     }
@@ -661,6 +668,10 @@ public class CardServiceImpl extends ServiceImpl<CardMapper, Card> implements Ca
         }
 
         byte[] bytes = decodeExcelBytes(source);
+        // 简单校验Excel（ZIP）文件头：'PK'，否则判定为格式错误
+        if (bytes == null || bytes.length < 2 || bytes[0] != 'P' || bytes[1] != 'K') {
+            throw new BusinessException("文件格式错误: 无效的Excel内容");
+        }
         try (ByteArrayInputStream inputStream = new ByteArrayInputStream(bytes)) {
             List<CardImportDTO> dataList = com.alibaba.excel.EasyExcel.read(inputStream)
                     .head(CardImportDTO.class)

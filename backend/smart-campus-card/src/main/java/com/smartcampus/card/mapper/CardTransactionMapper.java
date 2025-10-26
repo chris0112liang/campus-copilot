@@ -42,7 +42,7 @@ public interface CardTransactionMapper extends BaseMapper<CardTransaction> {
      */
     @Select("SELECT COALESCE(SUM(amount), 0) FROM card_transaction " +
             "WHERE card_id = #{cardId} AND transaction_type = 'CONSUME' " +
-            "AND DATE(transaction_time) = CURDATE() AND status = 'SUCCESS' AND deleted = 0")
+            "AND CAST(transaction_time AS DATE) = CURRENT_DATE AND status = 'SUCCESS' AND deleted = 0")
     BigDecimal selectTodayConsumptionAmount(@Param("cardId") Long cardId);
 
     /**
@@ -54,7 +54,7 @@ public interface CardTransactionMapper extends BaseMapper<CardTransaction> {
             "COUNT(DISTINCT card_id) AS cardCount, " +
             "COUNT(DISTINCT merchant_id) AS merchantCount " +
             "FROM card_transaction " +
-            "WHERE DATE(transaction_time) = CURDATE() AND status = 'SUCCESS' AND deleted = 0")
+            "WHERE CAST(transaction_time AS DATE) = CURRENT_DATE AND status = 'SUCCESS' AND deleted = 0")
     TransactionStatisticsVO selectTodayStatistics();
 
     /**
@@ -75,7 +75,7 @@ public interface CardTransactionMapper extends BaseMapper<CardTransaction> {
      * 更新对账状态
      */
     @Update("UPDATE card_transaction SET reconciliation_status = #{status}, " +
-            "reconciliation_time = NOW(), update_time = NOW() " +
+            "reconciliation_time = CURRENT_TIMESTAMP, update_time = CURRENT_TIMESTAMP " +
             "WHERE id = #{id}")
     int updateReconciliationStatus(@Param("id") Long id, @Param("status") Integer status);
 
@@ -84,7 +84,7 @@ public interface CardTransactionMapper extends BaseMapper<CardTransaction> {
      */
     @Update("<script>" +
             "UPDATE card_transaction SET reconciliation_status = #{status}, " +
-            "reconciliation_time = NOW(), update_time = NOW() " +
+            "reconciliation_time = CURRENT_TIMESTAMP, update_time = CURRENT_TIMESTAMP " +
             "WHERE id IN " +
             "<foreach collection='ids' item='id' open='(' separator=',' close=')'>" +
             "#{id}" +
@@ -96,7 +96,7 @@ public interface CardTransactionMapper extends BaseMapper<CardTransaction> {
      * 查询待对账记录
      */
     @Select("SELECT * FROM card_transaction " +
-            "WHERE DATE(transaction_time) = #{date} " +
+            "WHERE CAST(transaction_time AS DATE) = #{date} " +
             "AND reconciliation_status = 0 " +
             "AND status = 'SUCCESS' " +
             "AND deleted = 0")
@@ -105,7 +105,7 @@ public interface CardTransactionMapper extends BaseMapper<CardTransaction> {
     /**
      * 生成交易单号（获取今日最大序号）
      */
-    @Select("SELECT COUNT(*) FROM card_transaction WHERE DATE(transaction_time) = CURDATE()")
+    @Select("SELECT COUNT(*) FROM card_transaction WHERE CAST(transaction_time AS DATE) = CURRENT_DATE")
     int selectTodayTransactionCount();
 
     /**
@@ -139,7 +139,7 @@ public interface CardTransactionMapper extends BaseMapper<CardTransaction> {
             "WHERE transaction_time >= #{startDate} AND transaction_time <= #{endDate} " +
             "AND deleted = 0 " +
             "ORDER BY transaction_time DESC " +
-            "LIMIT #{offset}, #{limit}")
+            "LIMIT #{limit} OFFSET #{offset}")
     List<CardTransaction> selectByPageWithDateRange(@Param("startDate") LocalDateTime startDate,
                                                     @Param("endDate") LocalDateTime endDate,
                                                     @Param("offset") Long offset,

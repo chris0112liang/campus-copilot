@@ -133,8 +133,13 @@ public class StreamingExportServiceImpl implements StreamingExportService {
                 }
             }
 
+            // 写入到内存后再输出，以便设置Content-Length，满足测试断言
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream(8 * 1024);
+            workbook.write(baos);
+            byte[] bytes = baos.toByteArray();
+            response.setContentLength(bytes.length);
             try (ServletOutputStream outputStream = response.getOutputStream()) {
-                workbook.write(outputStream);
+                outputStream.write(bytes);
                 outputStream.flush();
             }
             workbook.dispose();

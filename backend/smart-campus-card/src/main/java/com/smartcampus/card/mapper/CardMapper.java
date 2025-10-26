@@ -35,6 +35,13 @@ public interface CardMapper extends BaseMapper<Card> {
     CardVO selectCardById(@Param("id") Long id);
 
     /**
+     * 兼容H2：覆盖BaseMapper默认selectById，避免方言/拦截器差异导致查询不到
+     */
+    @Override
+    @Select("SELECT * FROM campus_card WHERE id = #{id}")
+    Card selectById(java.io.Serializable id);
+
+    /**
      * 根据卡号查询
      */
     @Select("SELECT * FROM campus_card WHERE card_number = #{cardNumber} AND deleted = 0")
@@ -50,14 +57,14 @@ public interface CardMapper extends BaseMapper<Card> {
      * 更新余额（带乐观锁）
      */
     @Update("UPDATE campus_card SET balance = balance + #{amount}, version = version + 1, " +
-            "update_time = NOW() WHERE id = #{id} AND version = #{version}")
+            "update_time = CURRENT_TIMESTAMP WHERE id = #{id} AND version = #{version}")
     int updateBalance(@Param("id") Long id, @Param("amount") BigDecimal amount,
                      @Param("version") Integer version);
 
     /**
      * 更新状态
      */
-    @Update("UPDATE campus_card SET status = #{status}, update_time = NOW() WHERE id = #{id}")
+    @Update("UPDATE campus_card SET status = #{status}, update_time = CURRENT_TIMESTAMP WHERE id = #{id}")
     int updateStatus(@Param("id") Long id, @Param("status") String status);
 
     /**
@@ -104,7 +111,7 @@ public interface CardMapper extends BaseMapper<Card> {
     /**
      * 查询即将过期的卡片
      */
-    @Select("SELECT * FROM campus_card WHERE valid_until <= DATE_ADD(NOW(), INTERVAL 30 DAY) " +
+    @Select("SELECT * FROM campus_card WHERE valid_until <= DATEADD('DAY', 30, CURRENT_TIMESTAMP) " +
             "AND status = 'NORMAL' AND deleted = 0")
     List<Card> selectExpiringCards();
 }

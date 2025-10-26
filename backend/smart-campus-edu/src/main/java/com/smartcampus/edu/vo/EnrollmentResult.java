@@ -17,7 +17,6 @@ import java.util.List;
  * @description Phase 2: 选课策略配置 - 封装选课策略执行结果
  */
 @Data
-@SuppressWarnings("serial")
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor

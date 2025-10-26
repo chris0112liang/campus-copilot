@@ -14,7 +14,6 @@ import java.util.List;
  * @date 2025-10-12
  */
 @Data
-@SuppressWarnings("serial")
 @Schema(description = "图书馆信用积分")
 public class CreditScoreVO implements Serializable {
 
