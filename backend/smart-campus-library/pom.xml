@@ -54,12 +54,8 @@
             <artifactId>smart-campus-system</artifactId>
         </dependency>
 
-        <!-- 一卡通模块依赖（门禁集成） -->
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-card</artifactId>
-            <version>${project.version}</version>
-        </dependency>
+        <!-- 一卡通模块已移除，门禁集成功能已裁剪 -->
+
 
         <!-- 通知模块依赖 -->
         <dependency>

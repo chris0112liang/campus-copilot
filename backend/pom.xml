@@ -18,36 +18,21 @@
         <module>smart-campus-common</module>
         <module>smart-campus-auth</module>
         <module>smart-campus-system</module>
-        <module>smart-campus-edu</module>
         <module>smart-campus-dorm</module>
         <module>smart-campus-ai</module>
-        <module>smart-campus-attendance</module>
         <module>smart-campus-file</module>
-        <module>smart-campus-finance</module>
         <module>smart-campus-notice</module>
-        <module>smart-campus-card</module>
         <module>smart-campus-library</module>
-        <module>smart-campus-public</module>
         <module>smart-campus-feedback</module>
-        <module>smart-campus-workflow</module>
-        <module>smart-campus-enrollment</module>
-        <module>smart-campus-sfa</module>
-        <module>smart-campus-club</module>
-        <module>smart-campus-data</module>
-        <module>smart-campus-integration</module>
-        <module>smart-campus-hr</module>
-        <module>smart-campus-asset</module>
-        <module>smart-campus-logistics</module>
-        <module>smart-campus-monitoring</module>
         <module>smart-campus-app</module>
     </modules>
 
     <!-- 属性配置 -->
     <properties>
         <!-- Java 版本 -->
-        <java.version>21</java.version>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
+        <java.version>17</java.version>
+<maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 

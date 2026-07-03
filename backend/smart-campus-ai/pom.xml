@@ -59,22 +59,7 @@
         </dependency>
         <dependency>
             <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-edu</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-attendance</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
             <artifactId>smart-campus-dorm</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-finance</artifactId>
             <version>${project.version}</version>
         </dependency>
          <!-- Spring Boot Web -->

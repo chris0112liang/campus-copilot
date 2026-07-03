@@ -37,11 +37,6 @@
         </dependency>
         <dependency>
             <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-edu</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
             <artifactId>smart-campus-ai</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -57,54 +52,7 @@
         </dependency>
         <dependency>
             <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-attendance</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-finance</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
             <artifactId>smart-campus-notice</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- smart-campus-card 一卡通管理模块 -->
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-card</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- smart-campus-public 公开信息模块（官网门户） -->
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-public</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- smart-campus-workflow 工作流引擎模块 -->
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-workflow</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- smart-campus-data 数据中台模块 -->
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-data</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- smart-campus-club 社团与活动管理模块 -->
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-club</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <!-- 其余业务模块（补全未加载的模块依赖） -->
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-asset</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
@@ -114,37 +62,7 @@
         </dependency>
         <dependency>
             <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-logistics</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-hr</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-enrollment</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
             <artifactId>smart-campus-feedback</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-integration</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-monitoring</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.smartcampus</groupId>
-            <artifactId>smart-campus-sfa</artifactId>
             <version>${project.version}</version>
         </dependency>
 
