@@ -1,253 +1,113 @@
-# Logs
-logs
+# ====== Runtime & Logs ======
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
-.roomodes
-node_modules
-dist
-dist-ssr
-*.local
-.spec-workflow/*
-.kilocodemodes
-.tools
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+
+# ====== Dependencies ======
+node_modules/
+
+# ====== Build Output ======
+dist/
+dist-ssr/
+build/
+target/
+out/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# ====== Frontend Cache ======
+.next/
+.nuxt/
+.cache/
+.parcel-cache/
+.temp/
+.tmp/
+
+# ====== Test Coverage ======
+coverage/
+*.lcov
+.nyc_output
+.jest/
+
+# ====== IDE & Editor ======
+.vscode/
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
-/dist
-bin
-.kilocodemode
-.kilocodemodes
-codex.exe
-# Java Backend
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-*.class
-*.jar
-*.war
-*.ear
-*.nar
-hs_err_pid*
-
-# Maven
-.mvn/timing.properties
-.mvn/wrapper/maven-wrapper.properties
-
-# Gradle
-.gradle/
-build/
-!gradle/wrapper/gradle-wrapper.jar
-
-# Eclipse IDE
-.metadata
-.recommenders
+*.iws
+*.iml
+*.ipr
 .project
 .classpath
 .settings/
 .loadpath
 .factorypath
 .buildpath
-.target
-
-# IntelliJ IDEA (extended)
-*.iws
-*.iml
-*.ipr
-out/
+.metadata
+.recommenders
 .factory/
-
-# NetBeans
 /nbproject/private/
 /nbbuild/
 /nbdist/
 /.nb-gradle/
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# Frontend Build & Cache
-build/
-.next/
-.nuxt/
-.cache/
-.parcel-cache/
-.temp/
-.tmp/
-
-# Test Coverage
-coverage/
-*.lcov
-.nyc_output
-.jest/
-
-# Environment Variables
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env.staging
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-db.lock
-*.mdb
-
-# Configuration (sensitive)
-config/local.properties
-application-local.yml
-application-local.properties
-
-# Security & Keys
-*.key
-*.pem
-*.p12
-*.jks
-secret.txt
-secrets/
-
-# Backup & Archive
-*.backup
-*.bak
-*.orig
-*.rej
-*.zip
-*.tar.gz
-*.rar
-
-# System Files
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Docker
-.dockerignore
-docker-compose.override.yml
-
-# Temporary
-*.tmp
-*.temp
-temp/
-tmp/
+.roomodes
+.kilocodemodes
+.kilocodemode
+.kilocode/
 .codebuddy
 .augment
-.vscode
-bin
+.tools
+.spec-workflow
 
-# Java Backend
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-*.class
-*.jar
-*.war
-*.ear
-*.nar
-hs_err_pid*
-.kilocode/
-# Maven
-.mvn/timing.properties
-.mvn/wrapper/maven-wrapper.properties
-
-# Gradle
-.gradle/
-build/
-!gradle/wrapper/gradle-wrapper.jar
-
-# Eclipse IDE
-.metadata
-.recommenders
-.project
-.classpath
-.settings/
-.loadpath
-.factorypath
-.buildpath
-.target
-
-# IntelliJ IDEA (extended)
-*.iws
-*.iml
-*.ipr
-out/
-
-# NetBeans
-/nbproject/private/
-/nbbuild/
-/nbdist/
-/.nb-gradle/
-
-# Runtime data
-pids
-*.pid
-*.seed
-*.pid.lock
-
-# Frontend Build & Cache
-build/
-.next/
-.nuxt/
-.cache/
-.parcel-cache/
-.temp/
-.tmp/
-
-# Test Coverage
-coverage/
-*.lcov
-.nyc_output
-.jest/
-
-# Environment Variables
+# ====== Environment & Secrets ======
 .env
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
 .env.staging
+config/local.properties
+application-local.yml
+application-local.properties
+*.key
+*.pem
+*.p12
+*.jks
+secrets/
+secret.txt
 
-# Database
+# ====== Docker ======
+.dockerignore
+docker-compose.override.yml
+
+# ====== Database ======
 *.db
 *.sqlite
 *.sqlite3
 db.lock
 *.mdb
 
-# Configuration (sensitive)
-config/local.properties
-application-local.yml
-application-local.properties
+# ====== Uploads & User Data ======
+backend/smart-campus-file/uploads/
+frontend/key
 
-# Security & Keys
-*.key
-*.pem
-*.p12
-*.jks
-secret.txt
-secrets/
-
-# Backup & Archive
+# ====== Backups & Archives ======
 *.backup
 *.bak
 *.orig
@@ -255,8 +115,9 @@ secrets/
 *.zip
 *.tar.gz
 *.rar
+*.deb
 
-# System Files
+# ====== System Files ======
 .DS_Store?
 ._*
 .Spotlight-V100
@@ -264,42 +125,21 @@ secrets/
 ehthumbs.db
 Thumbs.db
 
-# Docker
-.dockerignore
-docker-compose.override.yml
+# ====== Maven Wrapper (keep jar only) ======
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.properties
 
-# Temporary
+# ====== Gradle ======
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# ====== Python ======
+__pycache__/
+*.pyc
+
+# ====== Temporary ======
 *.tmp
 *.temp
 temp/
 tmp/
-
-node_modules
-.spec-workflow
-# KiloCode rules
-.kilocode/rules
-# Augment rules
-.augment/rules
-
-# Orchestrator reports
-/orchestrator-reports/
-
-# Claude AI files
-/.claude/
-# Documentation Archive (不提交归档文档)
-/docs/archived/
-# Temporary Tool Files (临时工具文件)
-api_list.json
-dto_structures.json
-extract_apis.py
-*.pyc
-__pycache__/
-
-提示词.md
-CLAUDE.md
-# Debian packages
-*.deb
-
-# Test uploads
-backend/smart-campus-file/uploads/
-frontend/key

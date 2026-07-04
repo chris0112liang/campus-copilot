@@ -10,8 +10,8 @@
     <version>1.0.0</version>
     <packaging>pom</packaging>
 
-    <name>Smart Campus Parent</name>
-    <description>智慧校园管理系统 - 父工程</description>
+    <name>Campus Copilot Parent</name>
+    <description>Campus Copilot — AI-powered campus service platform</description>
 
     <!-- 子模块声明 -->
     <modules>

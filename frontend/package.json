@@ -2,8 +2,8 @@
   "name": "smart-campus-frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "智慧校园管理系统前端Monorepo",
-  "author": "BaSui",
+  "description": "Campus Copilot frontend monorepo",
+  "author": "",
   "scripts": {
     "dev:admin": "pnpm --filter @smart-campus/admin dev",
     "dev:teacher": "pnpm --filter @smart-campus/teacher dev",
